@@ -1,3 +1,4 @@
+import {PageHeading} from '../components/AppFrame';
 // src/pages/ClientProfile.js
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -132,7 +133,7 @@ export default function ClientProfile() {
 
   function handleToggle() { switchMode(); navigate('/coach'); }
 
-  if (loading) return <div className="app-shell student-workspace-shell"><div className="loading"><div className="spinner" /></div></div>;
+  if (loading) return <div className="app-shell student-workspace-shell native-clientprofile"><div className="loading"><div className="spinner" /></div></div>;
   if (!profile) return null;
 
   const age = calculateAgeFromDOB(profile.dob);
@@ -143,7 +144,7 @@ export default function ClientProfile() {
   const bilanDayLabel = WEEK_DAYS.find(d => d.value === (profile.weeklyBilanDay ?? 1))?.label || 'Lundi';
 
   return (
-    <div className="app-shell student-workspace-shell">
+    <div className="app-shell student-workspace-shell native-clientprofile">
       <div className="top-nav">
         <Link to="/dashboard" style={{ textDecoration: 'none', color: 'var(--text-muted)', fontSize: 22 }}>←</Link>
         <div className="top-nav-title">Mon profil</div>
@@ -151,7 +152,9 @@ export default function ClientProfile() {
       </div>
 
       <div className="page">
-        {saved && <div className="alert alert-success">✅ Mis à jour !</div>}
+        <PageHeading eyebrow="MON ESPACE" title="Mon profil" description="Mes informations, mon accompagnement et mes préférences."/>
+
+        {saved && <div className="alert alert-success">✅ Mis à jour !</div>}<Link to="/privacy" className="card native-privacy-profile-link">🛡️ Mes données et confidentialité <span>→</span></Link>
 
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginBottom: 28 }}>
           <div style={{ width: 80, height: 80, borderRadius: '50%', background: 'linear-gradient(135deg, var(--primary), var(--accent))', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 32, fontWeight: 700, color: 'white', marginBottom: 12, boxShadow: '0 8px 24px rgba(124,58,237,0.25)' }}>
@@ -160,8 +163,8 @@ export default function ClientProfile() {
           <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 22, fontWeight: 700 }}>{profile.firstName} {(profile.lastName || '').toUpperCase()}</h2>
           <p style={{ color: 'var(--text-muted)', fontSize: 14 }}>{profile.profession}</p>
           {profile.formule && (
-            <span className={`badge ${profile.formule === 'platinium' ? 'badge-primary' : 'badge-warning'}`} style={{ marginTop: 8 }}>
-              {profile.formule === 'platinium' ? '💎 Platinum' : '🥇 Gold'}
+            <span className={`badge ${['platinum','platinium'].includes(profile.formule) ? 'badge-primary' : 'badge-warning'}`} style={{ marginTop: 8 }}>
+              {['platinum','platinium'].includes(profile.formule) ? '💎 Platinum' : '🥇 Gold'}
             </span>
           )}
         </div>
@@ -184,7 +187,7 @@ export default function ClientProfile() {
           ))}
         </div>
 
-        <div className="stat-grid" style={{ marginBottom: 16 }}>
+        {profile.coachingMode !== 'intuitif' && <div className="stat-grid" style={{ marginBottom: 16 }}>
           <div className="stat-card">
             <div className="stat-label">BMR</div>
             <div className="stat-value">{bmr || '—'}<span className="stat-unit">kcal</span></div>
@@ -202,7 +205,7 @@ export default function ClientProfile() {
             <div className="stat-label">Cible</div>
             <div className="stat-value" style={{ color: 'var(--primary)' }}>{profile.targets?.calories || '—'}<span className="stat-unit">kcal</span></div>
           </div>
-        </div>
+        </div>}
 
         {/* Coaching */}
         {(profile.coachingStartDate || profile.coachingEndDate) && (

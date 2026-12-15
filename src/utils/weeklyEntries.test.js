@@ -81,3 +81,5 @@ test('submission is identified by its date, independently of the Monday ID conve
   expect(wasSubmittedToday(entries, '2026-10-11')).toBe(true);
   expect(wasSubmittedToday(entries, '2026-10-12')).toBe(false);
 });
+
+test('nutrition averages exclude estimated and opted-out meals without excluding their recorded steps',()=>{const days=[{calories:2000,protein:100,steps:5000},{calories:4000,protein:200,estimatedMeals:true,steps:7000},{calories:3000,birthdayExcluded:true,steps:0}];const stats=summarizeWeeklyDays(days);expect(stats.count).toBe(1);expect(stats.avgCalories).toBe(2000);expect(stats.estimatedCount).toBe(2);expect(summarizeWeeklySteps(days)).toEqual({count:3,total:12000,average:4000});});

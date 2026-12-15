@@ -1,3 +1,4 @@
+import {PageHeading} from '../components/AppFrame';
 // src/pages/ConsultationForm.js
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
@@ -167,6 +168,8 @@ export default function ConsultationForm() {
       </div>
 
       <div className="page">
+        <PageHeading eyebrow="ESPACE COACH" title="Consultation nutrition" description="Un échange pour comprendre, puis construire un accompagnement adapté."/><button className="btn btn-secondary native-save-consultation" disabled={saving} onClick={() => handleSave(false)}>{saving ? 'Enregistrement…' : saved ? '✓ Enregistré' : 'Enregistrer la consultation'}</button>
+
         {/* Progress */}
         <div className="progress-bar" style={{ marginBottom: 8 }}>
           <div className="progress-fill" style={{ width: `${progress}%` }} />

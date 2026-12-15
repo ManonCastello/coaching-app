@@ -1,0 +1,407 @@
+[
+  {
+    "id": "poulet",
+    "name": "Poulet / dinde",
+    "emoji": "🍗",
+    "category": "protein",
+    "visual": "Une paume",
+    "gramsPerPortion": 120.0,
+    "per100g": {
+      "calories": 106.0,
+      "protein": 23.0,
+      "carbs": 0.0,
+      "fat": 1.5
+    },
+    "portionUnit": "portion"
+  },
+  {
+    "id": "skyr",
+    "name": "Skyr",
+    "emoji": "🥛",
+    "category": "protein",
+    "visual": "Portion de 50 g",
+    "gramsPerPortion": 50.0,
+    "per100g": {
+      "calories": 53.0,
+      "protein": 8.7,
+      "carbs": 4.9,
+      "fat": 0.5
+    },
+    "portionUnit": "portion"
+  },
+  {
+    "id": "fb",
+    "name": "Fromage blanc",
+    "emoji": "🥣",
+    "category": "protein",
+    "visual": "1 c. à soupe rase",
+    "gramsPerPortion": 15.0,
+    "per100g": {
+      "calories": 79.0,
+      "protein": 8.4,
+      "carbs": 4.0,
+      "fat": 3.2
+    },
+    "portionUnit": "c. à soupe"
+  },
+  {
+    "id": "thon",
+    "name": "Thon naturel",
+    "emoji": "🐟",
+    "category": "protein",
+    "visual": "Une boîte · selon son format",
+    "gramsPerPortion": 140.0,
+    "per100g": {
+      "calories": 109.0,
+      "protein": 25.0,
+      "carbs": 0.0,
+      "fat": 1.0
+    },
+    "portionUnit": "portion"
+  },
+  {
+    "id": "oeuf",
+    "name": "Œuf entier",
+    "emoji": "🥚",
+    "category": "protein",
+    "visual": "Un œuf",
+    "gramsPerPortion": 53.0,
+    "per100g": {
+      "calories": 132.0,
+      "protein": 11.3,
+      "carbs": 0.0,
+      "fat": 9.4
+    },
+    "portionUnit": "portion"
+  },
+  {
+    "id": "saumon",
+    "name": "Saumon",
+    "emoji": "🐟",
+    "category": "protein",
+    "visual": "Un filet",
+    "gramsPerPortion": 150.0,
+    "per100g": {
+      "calories": 136.0,
+      "protein": 24.0,
+      "carbs": 0.0,
+      "fat": 4.4
+    },
+    "portionUnit": "portion"
+  },
+  {
+    "id": "jambon",
+    "name": "Jambon blanc",
+    "emoji": "🥩",
+    "category": "protein",
+    "visual": "Une tranche",
+    "gramsPerPortion": 45.0,
+    "per100g": {
+      "calories": 109.0,
+      "protein": 21.8,
+      "carbs": 1.8,
+      "fat": 1.8
+    },
+    "portionUnit": "portion"
+  },
+  {
+    "id": "steak",
+    "name": "Steak haché",
+    "emoji": "🥩",
+    "category": "protein",
+    "visual": "Un steak",
+    "gramsPerPortion": 100.0,
+    "per100g": {
+      "calories": 193.0,
+      "protein": 29.2,
+      "carbs": 0.0,
+      "fat": 7.6
+    },
+    "portionUnit": "portion"
+  },
+  {
+    "id": "tofu",
+    "name": "Tofu nature",
+    "emoji": "🫘",
+    "category": "protein",
+    "visual": "Une cuillère à soupe de dés",
+    "gramsPerPortion": 30.0,
+    "per100g": {
+      "calories": 169.0,
+      "protein": 15.0,
+      "carbs": 5.5,
+      "fat": 8.0
+    },
+    "portionUnit": "portion"
+  },
+  {
+    "id": "whey",
+    "name": "Whey",
+    "emoji": "🥛",
+    "category": "protein",
+    "visual": "Une dose · voir le conditionnement",
+    "gramsPerPortion": 25.0,
+    "per100g": {
+      "calories": 381.0,
+      "protein": 75.0,
+      "carbs": 5.9,
+      "fat": 6.3
+    },
+    "portionUnit": "portion"
+  },
+  {
+    "id": "riz",
+    "name": "Riz cuit",
+    "emoji": "🍚",
+    "category": "carbs",
+    "visual": "1 c. à soupe · cuit",
+    "gramsPerPortion": 25.0,
+    "per100g": {
+      "calories": 130.0,
+      "protein": 2.69,
+      "carbs": 28.17,
+      "fat": 0.28
+    },
+    "portionUnit": "c. à soupe"
+  },
+  {
+    "id": "pates",
+    "name": "Pâtes cuites",
+    "emoji": "🍝",
+    "category": "carbs",
+    "visual": "1 c. à soupe · cuit",
+    "gramsPerPortion": 25.0,
+    "per100g": {
+      "calories": 158.0,
+      "protein": 5.8,
+      "carbs": 30.86,
+      "fat": 0.93
+    },
+    "portionUnit": "c. à soupe"
+  },
+  {
+    "id": "quinoa",
+    "name": "Quinoa cuit",
+    "emoji": "🌾",
+    "category": "carbs",
+    "visual": "1 c. à soupe · cuit",
+    "gramsPerPortion": 25.0,
+    "per100g": {
+      "calories": 120.0,
+      "protein": 4.4,
+      "carbs": 21.3,
+      "fat": 1.92
+    },
+    "portionUnit": "c. à soupe"
+  },
+  {
+    "id": "pdouce",
+    "name": "Patate douce cuite",
+    "emoji": "🍠",
+    "category": "carbs",
+    "visual": "1 c. à soupe · cuit",
+    "gramsPerPortion": 25.0,
+    "per100g": {
+      "calories": 76.0,
+      "protein": 1.37,
+      "carbs": 17.72,
+      "fat": 0.14
+    },
+    "portionUnit": "c. à soupe"
+  },
+  {
+    "id": "pdterre",
+    "name": "Pomme de terre cuite",
+    "emoji": "🥔",
+    "category": "carbs",
+    "visual": "1 c. à soupe · cuit",
+    "gramsPerPortion": 25.0,
+    "per100g": {
+      "calories": 86.0,
+      "protein": 1.71,
+      "carbs": 20.01,
+      "fat": 0.1
+    },
+    "portionUnit": "c. à soupe"
+  },
+  {
+    "id": "pain_c",
+    "name": "Pain complet",
+    "emoji": "🍞",
+    "category": "carbs",
+    "visual": "1 tranche",
+    "gramsPerPortion": 35.0,
+    "per100g": {
+      "calories": 250.0,
+      "protein": 9.0,
+      "carbs": 50.6,
+      "fat": 1.8
+    },
+    "portionUnit": "tranche"
+  },
+  {
+    "id": "pain_b",
+    "name": "Pain blanc",
+    "emoji": "🥖",
+    "category": "carbs",
+    "visual": "1 tranche",
+    "gramsPerPortion": 35.0,
+    "per100g": {
+      "calories": 259.0,
+      "protein": 9.3,
+      "carbs": 50.0,
+      "fat": 2.8
+    },
+    "portionUnit": "tranche"
+  },
+  {
+    "id": "avoine",
+    "name": "Avoine cuite à l’eau",
+    "emoji": "🥣",
+    "category": "carbs",
+    "visual": "1 c. à soupe · cuit",
+    "gramsPerPortion": 25.0,
+    "per100g": {
+      "calories": 71.0,
+      "protein": 2.54,
+      "carbs": 12.0,
+      "fat": 1.52
+    },
+    "portionUnit": "c. à soupe"
+  },
+  {
+    "id": "lentilles",
+    "name": "Lentilles cuites",
+    "emoji": "🫘",
+    "category": "carbs",
+    "visual": "1 c. à soupe · cuit",
+    "gramsPerPortion": 25.0,
+    "per100g": {
+      "calories": 116.0,
+      "protein": 9.02,
+      "carbs": 20.13,
+      "fat": 0.38
+    },
+    "portionUnit": "c. à soupe"
+  },
+  {
+    "id": "huile",
+    "name": "Huile d’olive",
+    "emoji": "🫒",
+    "category": "fat",
+    "visual": "1 c. à café",
+    "gramsPerPortion": 5.0,
+    "per100g": {
+      "calories": 900.0,
+      "protein": 0.0,
+      "carbs": 0.0,
+      "fat": 100.0
+    },
+    "portionUnit": "c. à café"
+  },
+  {
+    "id": "avocat",
+    "name": "Avocat",
+    "emoji": "🥑",
+    "category": "fat",
+    "visual": "Un demi-avocat",
+    "gramsPerPortion": 80.0,
+    "per100g": {
+      "calories": 220.0,
+      "protein": 2.0,
+      "carbs": 3.5,
+      "fat": 22.0
+    },
+    "portionUnit": "portion"
+  },
+  {
+    "id": "amandes",
+    "name": "Amandes",
+    "emoji": "🥜",
+    "category": "fat",
+    "visual": "8 à 10 amandes",
+    "gramsPerPortion": 11.0,
+    "per100g": {
+      "calories": 579.0,
+      "protein": 21.15,
+      "carbs": 21.55,
+      "fat": 49.93
+    },
+    "portionUnit": "portion"
+  },
+  {
+    "id": "noix",
+    "name": "Noix",
+    "emoji": "🌰",
+    "category": "fat",
+    "visual": "8 à 10 demi-cerneaux",
+    "gramsPerPortion": 18.0,
+    "per100g": {
+      "calories": 654.0,
+      "protein": 15.23,
+      "carbs": 13.71,
+      "fat": 65.21
+    },
+    "portionUnit": "portion"
+  },
+  {
+    "id": "bdc",
+    "name": "Beurre de cacahuète",
+    "emoji": "🥜",
+    "category": "fat",
+    "visual": "Portion de 15 g",
+    "gramsPerPortion": 15.0,
+    "per100g": {
+      "calories": 620.0,
+      "protein": 29.0,
+      "carbs": 12.0,
+      "fat": 50.0
+    },
+    "portionUnit": "portion"
+  },
+  {
+    "id": "fromage",
+    "name": "Fromage",
+    "emoji": "🧀",
+    "category": "fat",
+    "visual": "Un morceau de la taille d’un doigt",
+    "gramsPerPortion": 15.0,
+    "per100g": {
+      "calories": 400.0,
+      "protein": 23.3,
+      "carbs": 6.0,
+      "fat": 30.0
+    },
+    "portionUnit": "portion"
+  },
+  {
+    "id": "chocolat",
+    "name": "Chocolat noir",
+    "emoji": "🍫",
+    "category": "plaisir",
+    "visual": "Un carré · selon la tablette",
+    "gramsPerPortion": 10.0,
+    "per100g": {
+      "calories": 637.0,
+      "protein": 7.8,
+      "carbs": 24.0,
+      "fat": 54.0
+    },
+    "portionUnit": "portion"
+  },
+  {
+    "id": "nutella",
+    "name": "Pâte à tartiner",
+    "emoji": "🍯",
+    "category": "plaisir",
+    "visual": "Une cuillère à café",
+    "gramsPerPortion": 10.0,
+    "per100g": {
+      "calories": 541.0,
+      "protein": 5.4,
+      "carbs": 56.8,
+      "fat": 29.7
+    },
+    "portionUnit": "portion"
+  }
+]

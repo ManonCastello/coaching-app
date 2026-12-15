@@ -1,3 +1,5 @@
+import JournalNumberRow from '../components/JournalNumberRow';
+import {PageHeading} from '../components/AppFrame';
 // src/pages/DailyCheckIn.js - v2
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
@@ -25,7 +27,7 @@ const GOAL_TYPES = [
   { key: 'protein', label: 'Protéines ≥ 30g', desc: 'Au moins 30g de protéines', emoji: '🥩', snackLabel: 'Collation ≥ 15g' },
   { key: 'vegetables', label: 'Légumes ≥ 250g', desc: '250 à 300g de légumes', emoji: '🥦', mealsOnly: ['lunch', 'dinner'] },
   { key: 'fruits', label: '2 fruits min.', desc: '2 fruits dans la journée', emoji: '🍎', dayOnly: true },
-  { key: 'junkfood', label: 'Malbouffe', desc: 'Calories malbouffe du jour', emoji: '🍕', caloriesOnly: true },
+  { key: 'junkfood', label: 'Aliments plaisir', desc: 'Calories malbouffe du jour', emoji: '🍕', caloriesOnly: true },
 ];
 
 export default function DailyCheckIn({ coachMode }) {
@@ -51,7 +53,7 @@ export default function DailyCheckIn({ coachMode }) {
     protein: '', carbs: '', fat: '', sleep: '', sleepQuality: '',
     didProgramSession: null,
     extraActivity: '', extraActivityCal: '',
-    notes: '', menstruation: false,
+    notes: '', menstruation: false, estimatedMeals: false,
   });
 
   // Form intuitif mode — coches par repas
@@ -107,14 +109,14 @@ export default function DailyCheckIn({ coachMode }) {
           sleep: data.sleep ?? '', sleepQuality: data.sleepQuality ?? '',
           didProgramSession: data.didProgramSession ?? null,
           extraActivity: data.extraActivity || '', extraActivityCal: data.extraActivityCal || '',
-          notes: data.notes || '', menstruation: data.menstruation || false,
+          notes: data.notes || '', menstruation: data.menstruation || false, estimatedMeals: data.estimatedMeals === true,
         });
         if (data.goalChecks) setGoalChecks(data.goalChecks);
         setIsLocked(data.locked || false);
       } else {
         setIsLocked(false);
         setExisting(null);
-        setForm({ weight: '', steps: '', calories: '', protein: '', carbs: '', fat: '', sleep: '', sleepQuality: '', didProgramSession: null, extraActivity: '', extraActivityCal: '', notes: '', menstruation: false });
+        setForm({ weight: '', steps: '', calories: '', protein: '', carbs: '', fat: '', sleep: '', sleepQuality: '', didProgramSession: null, extraActivity: '', extraActivityCal: '', notes: '', menstruation: false, estimatedMeals: false });
         setGoalChecks({});
       }
 
@@ -211,6 +213,7 @@ export default function DailyCheckIn({ coachMode }) {
         extraActivityCal,
         notes: form.notes,
         menstruation: form.menstruation || false,
+        estimatedMeals: form.estimatedMeals === true,
         goalChecks,
         dailyTarget:auditedMutationsEnabled?null:dailyTarget,
         dailyBalance:auditedMutationsEnabled?null:dailyBalance,
@@ -243,8 +246,8 @@ export default function DailyCheckIn({ coachMode }) {
     return success;
   }
 
-  if (loading) return <div className="app-shell student-workspace-shell"><div className="loading"><div className="spinner" /></div></div>;
-  if(loadError)return <div className="app-shell student-workspace-shell"><p role="alert">{loadError}</p><button onClick={()=>window.location.reload()}>Recharger le journal</button></div>;
+  if (loading) return <div className="app-shell student-workspace-shell native-dailycheckin"><div className="loading"><div className="spinner" /></div></div>;
+  if(loadError)return <div className="app-shell student-workspace-shell native-dailycheckin"><p role="alert">{loadError}</p><button onClick={()=>window.location.reload()}>Recharger le journal</button></div>;
 
   const targets = profile?.targets || {};
   const isIntuitif = profile?.coachingMode === 'intuitif';
@@ -275,7 +278,7 @@ export default function DailyCheckIn({ coachMode }) {
   const checks = countChecks();
 
   return (
-    <div className="app-shell student-workspace-shell">
+    <div className="app-shell student-workspace-shell native-dailycheckin">
       <div className="top-nav">
         <Link to={backUrl} style={{ textDecoration: 'none', color: 'var(--text-muted)', fontSize: 22 }}>←</Link>
         <JournalDateNavigation offset={dayOffset} onChange={setDayOffset} disabled={saving || serverValidation} />
@@ -283,6 +286,8 @@ export default function DailyCheckIn({ coachMode }) {
       </div>
 
       <div className="page">
+        <PageHeading eyebrow="MON QUOTIDIEN" title="Mon journal" description="Repas, mouvement, ressenti : quelques instants pour faire le point."/><div className="native-date-card"><JournalDateNavigation offset={dayOffset} onChange={setDayOffset} disabled={saving || serverValidation}/></div>
+
 
         {/* Balance calorique — mode tracking uniquement */}
         {!auditedMutationsEnabled && !isIntuitif && weekBalance !== null && (
@@ -331,161 +336,20 @@ export default function DailyCheckIn({ coachMode }) {
         )}
 
         <fieldset disabled={isLocked||saving||serverValidation} style={{border:0,padding:0,margin:0,minWidth:0}}>
-        {/* Poids */}
-        <div className="card" style={{ marginBottom: 16 }}>
-          <div style={{ fontWeight: 700, fontSize: 16, marginBottom: 12 }}>⚖️ Poids</div>
-          <div className="input-group">
-            <label className="input-label">Poids ce matin (kg) — à jeun</label>
-            <input className="input" type="number" value={form.weight} onChange={e => set('weight', e.target.value)} placeholder="ex: 64.2" step="0.1" />
-          </div>
-        </div>
-
-        {/* Pas */}
-        <div className="card" style={{ marginBottom: 16 }}>
-          <div style={{ fontWeight: 700, fontSize: 16, marginBottom: 12 }}>👟 Pas</div>
-          <div className="input-group">
-            <label className="input-label">Pas réalisés</label>
-            <input className="input" type="number" value={form.steps} onChange={e => set('steps', e.target.value)} placeholder={`Objectif : ${(targets.steps || 10000).toLocaleString()}`} />
-          </div>
-          {form.steps && (
-            <div style={{ marginTop: 10 }}>
-              <div className="progress-bar">
-                <div className="progress-fill" style={{ width: `${Math.min(100, (+form.steps / (targets.steps || 10000)) * 100)}%` }} />
-              </div>
-              <p style={{ fontSize: 12, color: stepBonus >= 0 ? 'var(--success)' : 'var(--danger)', marginTop: 6, fontWeight: 600 }}>
-                {stepBonus >= 0 ? `✅ +${stepBonus} kcal bonus` : `⚠️ ${stepBonus} kcal`}
-              </p>
-            </div>
-          )}
-        </div>
-
-        {/* Séance */}
-        <div className="card" style={{ marginBottom: 16 }}>
-          <div style={{ fontWeight: 700, fontSize: 16, marginBottom: 12 }}>🏋️ Séance programme</div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8 }}>
-            {[
-              { val: true, label: '✅ Faite', color: 'var(--success)' },
-              { val: false, label: '❌ Non faite', color: 'var(--danger)' },
-              { val: null, label: '— Pas prévue', color: 'var(--text-muted)' },
-            ].map(opt => (
-              <button key={String(opt.val)} type="button" onClick={() => set('didProgramSession', opt.val)} style={{
-                padding: '12px 8px', borderRadius: 'var(--radius-sm)', fontSize: 12, fontWeight: 600,
-                border: `2px solid ${form.didProgramSession === opt.val ? opt.color : 'var(--border)'}`,
-                background: form.didProgramSession === opt.val ? opt.val === true ? 'var(--success-light)' : opt.val === false ? 'var(--danger-light)' : 'var(--border-light)' : 'white',
-                color: form.didProgramSession === opt.val ? opt.color : 'var(--text-muted)',
-                cursor: 'pointer', fontFamily: 'var(--font-body)', transition: 'all 0.2s'
-              }}>{opt.label}</button>
-            ))}
-          </div>
-          {!isIntuitif && form.didProgramSession === false && (
-            <p style={{ fontSize: 12, color: 'var(--danger)', marginTop: 8, fontWeight: 600 }}>
-              ⚠️ -{targets.sessionCalorieDeficit || 300} kcal sur la semaine
-            </p>
-          )}
-        </div>
-
-        {/* Activité bonus */}
-        <div className="card" style={{ marginBottom: 16 }}>
-          <div style={{ fontWeight: 700, fontSize: 16, marginBottom: 12 }}>🏃 Activité bonus</div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <div className="input-group">
-              <label className="input-label">Activité (optionnel)</label>
-              <input className="input" value={form.extraActivity} onChange={e => set('extraActivity', e.target.value)} placeholder="Ex: 45 min de vélo, natation..." />
-            </div>
-            {!isIntuitif && (
-              <div className="input-group">
-                <label className="input-label">Calories brûlées estimées par ta coach (kcal)</label>
-                <input className="input" type="number" value={form.extraActivityCal} onChange={e => set('extraActivityCal', e.target.value)} placeholder="Ex: 250" />
-              </div>
-            )}
-          </div>
-          {!isIntuitif && form.extraActivityCal && (
-            <p style={{ fontSize: 12, color: 'var(--success)', marginTop: 8, fontWeight: 600 }}>
-              ✅ +{form.extraActivityCal} kcal à manger en plus
-            </p>
-          )}
-        </div>
-
-        {/* ───── MODE TRACKING ───── */}
-        {!isIntuitif && (
-          <div className="card" style={{ marginBottom: 16 }}>
-            <div style={{ fontWeight: 700, fontSize: 16, marginBottom: 12 }}>🍽️ Alimentation</div>
-            <div className="input-group" style={{ marginBottom: 14 }}>
-              <label className="input-label">Calories consommées (kcal)</label>
-              <input className="input" type="number" value={form.calories} onChange={e => set('calories', e.target.value)} placeholder={`Objectif ajusté : ${adjustedTarget} kcal`} />
-            </div>
-            {auditedMutationsEnabled&&<ValidatedDayBalance entry={existing}/>}
-            {!auditedMutationsEnabled&&form.calories && (
-              <div style={{ marginBottom: 14 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4, fontSize: 12, color: 'var(--text-muted)' }}>
-                  <span>{form.calories} kcal</span><span>/ {adjustedTarget} kcal</span>
-                </div>
-                <div className="progress-bar">
-                  <div className="progress-fill" style={{ width: `${Math.min(100, (+form.calories / adjustedTarget) * 100)}%` }} />
-                </div>
-                <div style={{ display: 'flex', gap: 8, marginTop: 6, flexWrap: 'wrap', fontSize: 11, color: 'var(--text-muted)' }}>
-                  <span>Base: {targets.calories}</span>
-                  {stepBonus !== 0 && <span style={{ color: stepBonus > 0 ? 'var(--success)' : 'var(--danger)' }}>Pas: {stepBonus > 0 ? '+' : ''}{stepBonus}</span>}
-                  {extraCal > 0 && <span style={{ color: 'var(--success)' }}>Activité: +{extraCal}</span>}
-                  {sessionAdj !== 0 && <span style={{ color: 'var(--danger)' }}>Séance: {sessionAdj}</span>}
-                </div>
-                {(() => {
-                  if (!form.calories) return null;
-                  const todayDiff = +form.calories - adjustedTarget; // écart du jour
-                  const carryOver = weekBalance || 0; // report des jours précédents verrouillés
-                  const totalBalance = todayDiff + carryOver; // balance totale avec report
-
-                  const color = totalBalance > 100 ? 'var(--warning)' : totalBalance < -100 ? 'var(--success)' : 'var(--primary)';
-                  const sign = totalBalance > 0 ? '+' : '';
-
-                  return (
-                    <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 4 }}>
-                      {carryOver !== 0 && (
-                        <p style={{ fontSize: 11, color: 'var(--text-muted)', fontWeight: 600 }}>
-                          Report veille : {carryOver > 0 ? '+' : ''}{carryOver} kcal
-                        </p>
-                      )}
-                      <p style={{ fontSize: 13, color, fontWeight: 700 }}>
-                        Balance du jour : {sign}{totalBalance} kcal
-                        {totalBalance > 100 ? ' — à réguler' : totalBalance < -100 ? ' — crédit 🎯' : ' — dans la cible ✅'}
-                      </p>
-                    </div>
-                  );
-                })()}
-              </div>
-            )}
-            <div style={{ borderTop: '1px solid var(--border-light)', paddingTop: 14 }}>
-              <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-muted)', marginBottom: 12, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Macros</div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                {[
-                  { key: 'protein', label: 'Protéines', color: '#F59E0B', target: targets.protein },
-                  { key: 'carbs', label: 'Glucides', color: '#EC4899', target: targets.carbs },
-                  { key: 'fat', label: 'Lipides', color: '#7C3AED', target: targets.fat },
-                ].map(m => (
-                  <div key={m.key}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6, alignItems: 'center' }}>
-                      <label style={{ fontSize: 13, fontWeight: 600, color: m.color }}>{m.label}</label>
-                      <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>Obj: {m.target || '—'} g</span>
-                    </div>
-                    <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                      <input className="input" type="number" value={form[m.key]} onChange={e => set(m.key, e.target.value)} placeholder="g" style={{ flex: 1 }} />
-                      {form[m.key] && m.target && (
-                        <span style={{ fontSize: 12, fontWeight: 700, minWidth: 36, textAlign: 'right', color: +form[m.key] >= m.target * 0.9 ? 'var(--success)' : +form[m.key] >= m.target * 0.7 ? 'var(--warning)' : 'var(--danger)' }}>
-                          {Math.round((+form[m.key] / m.target) * 100)}%
-                        </span>
-                      )}
-                    </div>
-                    {form[m.key] && m.target && (
-                      <div className="progress-bar" style={{ marginTop: 6, height: 5 }}>
-                        <div style={{ height: '100%', borderRadius: 100, background: m.color, width: `${Math.min(100, (+form[m.key] / m.target) * 100)}%`, transition: 'width 0.4s' }} />
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
+        {!isIntuitif && <section className="card"><h2>🍽️ Alimentation</h2>
+          {[['calories','Calories','kcal'],['protein','Protéines','g'],['carbs','Glucides','g'],['fat','Lipides','g']].map(([key,label,unit])=><JournalNumberRow key={key} id={`daily-${key}`} label={label} unit={unit} value={form[key]} onChange={value=>set(key,value)}/>)}
+          <label className="native-estimated"><span>Journée avec des repas estimés</span><input type="checkbox" role="switch" checked={!!form.estimatedMeals} onChange={e=>set('estimatedMeals',e.target.checked)}/></label>
+          <p className="native-section-note">Une estimation a sa place dans ton suivi. Elle sera signalée à ta coach et exclue des moyennes nutritionnelles de la période.</p>
+          {auditedMutationsEnabled && <ValidatedDayBalance entry={existing}/>}
+        </section>}
+        <section className="card"><h2>👟 Mouvement et mesures</h2>
+          <JournalNumberRow id="daily-steps" label="Pas" unit="pas" value={form.steps} onChange={value=>set('steps',value)}/>
+          <JournalNumberRow id="daily-weight" label="⚖️ Poids (facultatif)" unit="kg" step={0.1} value={form.weight} onChange={value=>set('weight',value)}/>
+          <h3 className="native-field-heading">🏋️ Séance du programme</h3><div className="native-choice-group">{[[true,'💪 Faite'],[false,'🌱 Non faite'],[null,'Repos prévu']].map(([value,label])=><button type="button" aria-pressed={form.didProgramSession===value} key={String(value)} onClick={()=>set('didProgramSession',value)}>{label}</button>)}</div>
+          <p className="native-section-note">Les séances réalisées en plus du programme se renseignent ci-dessous.</p>
+          <label className="input-group native-extra-activity"><span className="input-label">🏃 Activité supplémentaire</span><input className="input" value={form.extraActivity} onChange={e=>set('extraActivity',e.target.value)} placeholder="Ex. vélo, natation, marche…"/></label>
+          {!isIntuitif && <JournalNumberRow id="daily-extra-cal" label="Estimation convenue avec ta coach" unit="kcal" value={form.extraActivityCal} onChange={value=>set('extraActivityCal',value)}/>}
+        </section>
 
         {/* ───── OBJECTIFS HEBDO (tous modes) ───── */}
         {weekGoals?.goals?.some(g => g.active) && (
@@ -580,7 +444,7 @@ export default function DailyCheckIn({ coachMode }) {
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
                     <span style={{ fontSize: 18 }}>🍕</span>
                     <div>
-                      <div style={{ fontWeight: 700, fontSize: 14 }}>Malbouffe du jour</div>
+                      <div style={{ fontWeight: 700, fontSize: 14 }}>Aliments plaisir du jour</div>
                       <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>Ta coach estimera d'après tes photos. Entre le nombre de calories ici si tu le sais.</div>
                     </div>
                   </div>
@@ -604,30 +468,7 @@ export default function DailyCheckIn({ coachMode }) {
           </div>
         )}
 
-        {/* Sommeil */}
-        <div className="card" style={{ marginBottom: 16 }}>
-          <div style={{ fontWeight: 700, fontSize: 16, marginBottom: 12 }}>😴 Sommeil</div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-            <div className="input-group">
-              <label className="input-label">Durée (h)</label>
-              <input className="input" type="number" value={form.sleep} onChange={e => set('sleep', e.target.value)} placeholder={`Obj: ${targets.sleep || 8}h`} step="0.5" />
-            </div>
-            <div className="input-group">
-              <label className="input-label">Qualité (1-5)</label>
-              <div style={{ display: 'flex', gap: 6, paddingTop: 4 }}>
-                {[1,2,3,4,5].map(n => (
-                  <button key={n} type="button" onClick={() => set('sleepQuality', n)} style={{
-                    width: 40, height: 40, borderRadius: '50%',
-                    border: `2px solid ${+form.sleepQuality === n ? 'var(--primary)' : 'var(--border)'}`,
-                    background: +form.sleepQuality === n ? 'var(--primary)' : 'white',
-                    color: +form.sleepQuality === n ? 'white' : 'var(--text)',
-                    fontWeight: 700, fontSize: 13, cursor: 'pointer', transition: 'all 0.2s', fontFamily: 'var(--font-body)'
-                  }}>{n}</button>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
+        <section className="card"><h2>😴 Sommeil et récupération</h2><JournalNumberRow id="daily-sleep" label="Durée du sommeil" unit="h" step={0.1} value={form.sleep} onChange={value=>set('sleep',value)}/><h3 className="native-field-heading">Comment as-tu dormi ?</h3><div className="native-choice-group native-ratings">{[1,2,3,4,5].map(n=><button type="button" key={n} aria-label={`Qualité du sommeil ${n} sur 5`} aria-pressed={+form.sleepQuality===n} onClick={()=>set('sleepQuality',n)}>{n}</button>)}</div><div className="native-rating-labels"><span>Difficile</span><span>Très bien</span></div></section>
 
         {/* Notes */}
         <div className="card" style={{ marginBottom: 24 }}>
@@ -662,7 +503,7 @@ export default function DailyCheckIn({ coachMode }) {
 
         </fieldset>
         <button className="btn btn-primary" onClick={handleSave} disabled={saving || isLocked}>
-          {saving ? 'Enregistrement...' : isLocked ? '🔒 Journée validée' : '✅ Enregistrer le suivi'}
+          {saving ? 'Enregistrement...' : isLocked ? '🔒 Journée validée' : '✅ Enregistrer mon journal'}
         </button>
 
         {!isLocked && existing && (

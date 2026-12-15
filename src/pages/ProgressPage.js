@@ -1,3 +1,6 @@
+import ProgressPhoto from '../components/ProgressPhoto';
+import MeasurementTimeline from '../components/MeasurementTimeline';
+import {PageHeading} from '../components/AppFrame';
 // src/pages/ProgressPage.js
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -24,20 +27,20 @@ export default function ProgressPage() {
   const [dailyEntries, setDailyEntries] = useState([]);
   const { entries: weeklyEntries, error: weeklyError, loading: weeklyLoading } = useWeeklyEntries(currentUser.uid);
   const [loading, setLoading] = useState(true);
+  const [loadError,setLoadError]=useState('');
+  const [retry,setRetry]=useState(0);
+  const [loadedUid,setLoadedUid]=useState(null);
 
   useEffect(() => {
-    async function load() {
-      const profileDoc = await getDoc(doc(db, 'clients', currentUser.uid));
-      if (profileDoc.exists()) setProfile(profileDoc.data());
-      const dq = query(collection(db, 'clients', currentUser.uid, 'dailyEntries'), orderBy('date', 'asc'), limit(90));
-      const dsnap = await getDocs(dq);
-      setDailyEntries(dsnap.docs.map(d => d.data()));
-      setLoading(false);
-    }
-    load();
-  }, [currentUser.uid]);
-
-  if (loading) return <div className="app-shell student-workspace-shell"><div className="loading"><div className="spinner" /></div></div>;
+    let active=true;setLoading(true);setLoadError('');setProfile(null);setDailyEntries([]);
+    async function load(){try{
+      const [profileDoc,dsnap]=await Promise.all([getDoc(doc(db,'clients',currentUser.uid)),getDocs(query(collection(db,'clients',currentUser.uid,'dailyEntries'),orderBy('date','desc'),limit(90)))]);
+      if(!active)return;setProfile(profileDoc.exists()?profileDoc.data():null);setDailyEntries(dsnap.docs.map(d=>d.data()).reverse());
+    }catch{if(active)setLoadError('Impossible de charger tes progrès. Réessaie dans un instant.');}finally{if(active){setLoadedUid(currentUser.uid);setLoading(false);}}}
+    load();return()=>{active=false;};
+  },[currentUser.uid,retry]);
+  if(loading||loadedUid!==currentUser.uid)return <div className="app-shell student-workspace-shell"><div className="loading" role="status">Chargement des progrès…</div></div>;
+  if(loadError)return <div className="app-shell student-workspace-shell"><div className="page"><div className="card" role="alert"><p>{loadError}</p><button className="btn btn-secondary" onClick={()=>setRetry(x=>x+1)}>Réessayer</button></div></div></div>;
 
   // ── Poids ──
   const weights = dailyEntries.filter(e => e.weight).map(e => ({
@@ -91,7 +94,7 @@ export default function ProgressPage() {
   const weightsSinceBilan = weights.filter(w => !lastBilanDate || w.date >= lastBilanDate);
 
   return (
-    <div className="app-shell student-workspace-shell">
+    <div className="app-shell student-workspace-shell native-progresspage">
       <div className="top-nav">
         <Link to="/dashboard" style={{ textDecoration: 'none', color: 'var(--text-muted)', fontSize: 22 }}>←</Link>
         <div className="top-nav-title">Mes progrès</div>
@@ -99,9 +102,12 @@ export default function ProgressPage() {
       </div>
 
       <div className="page">
+        <PageHeading eyebrow="CHAQUE PAS COMPTE" title="Mes progrès" description="Tes repères évoluent. Observe le chemin parcouru, à ton rythme."/>
+
         {weeklyError && <div className="card" role="alert">{weeklyError}</div>}
         {weeklyLoading && <p role="status">Chargement des bilans…</p>}
 
+<MeasurementTimeline entries={weeklyEntries}/>
         {/* ── CHIFFRES CLÉS ── */}
         <h2 className="section-title">Chiffres clés</h2>
         <div className="stat-grid" style={{ marginBottom: 20 }}>
@@ -116,7 +122,7 @@ export default function ProgressPage() {
             <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 4 }}>depuis dernier bilan</div>
           </div>
           <div className="stat-card">
-            <div className="stat-label">Perdu depuis début</div>
+            <div className="stat-label">Évolution depuis le début</div>
             <div className="stat-value" style={{ color: weightDelta !== null && weightDelta < 0 ? 'var(--success)' : 'var(--danger)' }}>
               {weightDelta !== null ? Math.abs(weightDelta) : '—'}<span className="stat-unit">kg</span>
             </div>
@@ -259,7 +265,7 @@ export default function ProgressPage() {
                     <div style={{ display: 'flex', gap: 6, marginBottom: 10 }}>
                       {[{key:'face'},{key:'profile'},{key:'back'}].map(slot =>
                         w.photoURLs[slot.key] ? (
-                          <img key={slot.key} src={w.photoURLs[slot.key]} alt={slot.key}
+                          <ProgressPhoto key={slot.key} src={w.photoURLs[slot.key]} alt={slot.key}
                             style={{ width: '31%', aspectRatio: '3/4', objectFit: 'cover', borderRadius: 8 }} />
                         ) : null
                       )}

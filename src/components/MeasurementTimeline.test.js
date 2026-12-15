@@ -1,0 +1,2 @@
+import {measurementTimeline} from './MeasurementTimeline';
+test('shows actual dated measurements in order and never turns a boolean or missing measure into a point',()=>{expect(measurementTimeline([{bilanDate:'2026-12-15',measurements:{waist:'72.5'}},{bilanDate:'2026-12-01',measurements:{waist:74}},{bilanDate:null,measurements:{waist:80}},{bilanDate:'2026-12-10',measurements:{waist:true}},{bilanDate:'2026-12-11',measurements:{waist:''}}],'waist').map(x=>[x.date,x.value])).toEqual([['2026-12-01',74],['2026-12-15',72.5]]);});

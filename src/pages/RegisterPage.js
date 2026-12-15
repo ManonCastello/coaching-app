@@ -182,7 +182,7 @@ export default function RegisterPage() {
   const isStartStep = step === 5;
 
   return (
-    <div className="app-shell" style={{ minHeight: '100vh', padding: '32px 24px' }}>
+    <div className="app-shell native-auth" style={{ minHeight: '100vh', padding: '32px 24px' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 32 }}>
         {step > 0 && (
           <button onClick={prevStep} className="btn btn-ghost btn-sm" style={{ width: 'auto', padding: '8px' }}>←</button>

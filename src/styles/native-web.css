@@ -1,0 +1,149 @@
+/* Native Fitlog vocabulary: cream surfaces, lavender controls, ink, and gold. */
+:root { --lavender:#E8DDF8; --native-line:#EDE7F1; }
+.native-app { min-height:100vh; display:grid; grid-template-columns:224px minmax(0,1fr); background:var(--bg); }
+.native-sidebar { position:sticky; top:0; height:100vh; padding:32px 18px 22px; background:#fffdfa; border-right:1px solid var(--native-line); display:flex; flex-direction:column; }
+.native-brand { color:var(--text); text-decoration:none; font-size:30px; font-weight:800; letter-spacing:-.04em; padding:0 12px; }
+.native-brand span { color:var(--primary); font-size:35px; margin-right:6px; }
+.native-space-label { color:var(--text-muted); font-size:9px; font-weight:700; letter-spacing:.14em; margin:34px 12px 14px; }
+.native-sidebar nav { display:grid; gap:5px; }
+.native-sidebar nav a { display:flex; gap:12px; align-items:center; padding:14px; border-radius:14px; text-decoration:none; color:var(--text-muted); font-size:14px; font-weight:600; }
+.native-sidebar nav a.active { color:var(--primary-dark); background:var(--lavender); }
+.native-sidebar-bottom { margin-top:auto; display:grid; gap:8px; border-top:1px solid var(--native-line); padding-top:18px; }
+.native-sidebar-bottom a,.native-sidebar-bottom button { display:flex; gap:10px; align-items:center; padding:12px; color:var(--text-muted); font:inherit; font-size:12px; text-decoration:none; border:0; background:none; cursor:pointer; text-align:left; }
+.native-workspace { min-width:0; }
+.native-toolbar { height:80px; position:sticky; top:0; z-index:110; display:flex; align-items:center; justify-content:space-between; gap:20px; padding:0 36px; background:#FAF7F2ed; backdrop-filter:blur(16px); border-bottom:1px solid #EDE7F180; }
+.native-toolbar-context { display:flex; align-items:center; gap:14px; min-width:0; }
+.native-toolbar-brand { color:var(--text); font-weight:800; font-size:19px; text-decoration:none; }
+.native-toolbar-context>span { font-size:12px; color:var(--text-muted); border-left:1px solid #D9CFE4; padding-left:14px; }
+.native-back { display:grid; place-items:center; width:36px; height:36px; border-radius:50%; background:white; color:var(--text); }
+.native-profile-menu { position:relative; }
+.native-profile-menu>button { display:flex; align-items:center; gap:8px; border:1px solid #E5DDEC; background:white; color:var(--text); border-radius:100px; padding:10px 12px; font:inherit; font-size:12px; font-weight:600; cursor:pointer; }
+.native-menu { position:absolute; right:0; top:calc(100% + 10px); width:230px; background:white; border:1px solid var(--native-line); border-radius:16px; padding:8px; box-shadow:var(--shadow); }
+.native-menu a,.native-menu button { display:block; width:100%; text-align:left; text-decoration:none; border:0; background:transparent; color:var(--text); font:inherit; font-size:13px; padding:14px 10px; cursor:pointer; border-radius:10px; }
+.native-menu a:hover,.native-menu button:hover { background:var(--primary-bg); }
+.native-app .app-shell { max-width:1100px; background:none; min-height:calc(100vh - 80px); }
+.native-app .student-workspace-shell,.native-app .consultation-shell { max-width:900px; }
+.native-app .app-shell>.top-nav { display:none; }
+.native-app .app-shell>.page { padding:24px 36px 64px; }
+.native-app .card { border:0; box-shadow:none; border-radius:22px; padding:24px; }
+.native-app .btn { border-radius:12px; min-height:48px; box-shadow:none; font-weight:700; }
+.native-app .btn-primary { background:var(--primary); }
+.btn-gold { background:var(--gold); color:var(--text); box-shadow:none; border-radius:12px; }
+.btn-gold:hover { background:#D1B25B; }
+.native-app .input { border-color:#E4DCEB; background:#FCFAFD; border-radius:12px; min-height:48px; }
+.native-app .input-label { text-transform:none; letter-spacing:0; font-size:13px; }
+.native-page-heading { display:flex; gap:20px; align-items:center; justify-content:space-between; flex-wrap:wrap; margin:12px 0 28px; }
+.native-page-heading h1 { font-size:clamp(28px,4vw,36px); letter-spacing:-.04em; margin:6px 0 10px; line-height:1.15; }
+.native-page-heading p:not(.journal-eyebrow) { color:var(--text-muted); font-size:14px; line-height:1.6; max-width:600px; }
+.native-page-heading .btn { width:auto; font-size:13px; }
+.native-app .section-title { font-size:21px; font-weight:750; letter-spacing:-.025em; margin:24px 0 14px; }
+.native-app .stat-card { border:0; border-radius:20px; box-shadow:none; padding:22px; position:relative; overflow:hidden; }
+.native-app .stat-card::before { content:''; position:absolute; width:30px; height:3px; border-radius:2px; background:var(--gold); left:22px; top:0; }
+.native-app .stat-value { font-size:29px; letter-spacing:-.035em; font-weight:750; margin-top:10px; }
+.native-app .stat-label { text-transform:none; font-size:12px; letter-spacing:0; }
+.native-app .stat-grid { gap:16px; }
+.native-app .student-balance-card { background:var(--text); color:var(--gold); }
+.native-app .student-balance-card .stat-label,.native-app .student-balance-card .stat-value,.native-app .student-balance-card .stat-unit { color:var(--gold) !important; }
+.native-app .student-balance-card>div:last-child { color:#E8DDF8 !important; }
+.native-welcome { background:white; border:0; border-radius:24px; padding:26px; }
+.native-welcome .student-welcome-icon { display:none; }
+.native-welcome .student-welcome-main h1 { font-size:25px; margin:12px 0; }
+.native-welcome .student-weekly { border-top:1px solid var(--native-line); }
+.native-welcome .journal-eyebrow { color:var(--primary); }
+.native-date-card { background:white; border-radius:20px; padding:12px 16px; margin-bottom:22px; }
+.native-date-card .journal-date-nav { justify-content:space-between; }
+.native-date-card .journal-date-arrow { background:transparent; width:40px; height:40px; }
+.native-date-card .journal-date-nav label>span { font-size:18px; }
+.native-dailycheckin fieldset>.card { margin-bottom:18px !important; }
+.native-dailycheckin fieldset .input-group { gap:8px; }
+.native-dailycheckin .native-row { display:flex; gap:18px; justify-content:space-between; align-items:center; padding:16px 0; border-bottom:1px solid var(--native-line); }
+.native-dailycheckin .native-row>label { color:var(--text); font-size:15px; font-weight:500; }
+.native-dailycheckin .native-row>div { display:flex; align-items:center; gap:6px; }
+.native-dailycheckin .native-row input { width:110px; background:transparent; border:0; text-align:right; min-height:36px; padding:6px 0; font-size:16px; }
+.native-row small { color:var(--text-muted); font-size:12px; }
+.native-dailycheckin fieldset>section.card>h2 { font-size:19px; margin-bottom:8px; }
+.native-dailycheckin .native-section-note { font-size:12px; line-height:1.6; margin-top:12px; color:var(--text-muted); }
+.native-segments,.native-meal-tabs,.native-category-tabs { display:flex; gap:8px; overflow-x:auto; padding-bottom:6px; margin-bottom:22px; scrollbar-width:thin; }
+.native-segments button,.native-meal-tabs button,.native-category-tabs button { white-space:nowrap; border:0; border-radius:100px; background:white; padding:13px 18px; color:var(--text); font:inherit; font-size:13px; font-weight:650; cursor:pointer; }
+.native-segments { background:var(--lavender); border-radius:14px; padding:4px; }
+.native-segments button { flex:1; background:transparent; border-radius:11px; }
+.native-segments button[aria-pressed=true] { background:white; }
+.native-meal-tabs button[aria-pressed=true] { background:var(--primary); color:white; }
+.native-category-tabs button[aria-pressed=true] { background:var(--lavender); }
+.native-guide .card h2 { font-size:19px; letter-spacing:-.025em; margin-bottom:20px; }
+.native-guide .card>p { font-size:13px; color:var(--text-muted); line-height:1.7; margin-top:18px; }
+.native-guide .card+.card { margin-top:20px; }
+.native-plate-layout { display:flex; align-items:center; justify-content:center; gap:32px; flex-wrap:wrap; }
+.native-plate { width:190px; height:190px; border-radius:50%; border:8px solid #F3EEF6; background:conic-gradient(#93C991 0% 50%,#C9A84C 50% 75%,#B89BE6 75% 100%); position:relative; box-shadow:0 0 0 1px #E4DBEA; }
+.native-plate span { position:absolute; font-size:27px; }
+.native-plate span:nth-child(1) { right:25px; top:70px; }.native-plate span:nth-child(2) { left:35px; top:28px; }.native-plate span:nth-child(3) { left:35px; bottom:25px; }
+.native-plate-legend { flex:1; min-width:200px; max-width:330px; }
+.native-plate-legend>div { display:flex; justify-content:space-between; gap:16px; padding:13px 0; border-bottom:1px solid var(--native-line); font-size:14px; }
+.native-portion-guide>div { display:flex; gap:18px; justify-content:space-between; padding:14px 0; border-bottom:1px solid var(--native-line); font-size:13px; }
+.native-portion-guide span { text-align:right; color:var(--text-muted); }
+.native-guide .btn-gold { margin-top:18px; }
+.native-faq-list { display:grid; gap:12px; }
+.native-faq-list summary { cursor:pointer; font-size:15px; font-weight:650; line-height:1.5; }
+.native-guide-search { display:block; margin-bottom:18px; }
+.native-help-note { color:var(--text-muted); font-size:12px; line-height:1.6; margin:20px 0; }
+.native-weekly-start { display:flex; align-items:flex-start; flex-wrap:wrap; gap:18px; margin-bottom:30px; }
+.native-weekly-start h2 { font-size:21px; margin-bottom:10px; }
+.native-weekly-start p { font-size:13px; color:var(--text-muted); line-height:1.6; }
+.native-weekly-start .btn { margin-top:4px; }
+.native-feature-icon { font-size:28px; }
+.native-weekly-list { display:grid; gap:18px; }
+.native-weekly-title { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+.native-weekly-title>div { flex:1; min-width:150px; }.native-weekly-title h3 { font-size:17px; }.native-weekly-title p { font-size:11px; margin-top:6px; color:var(--text-muted); }
+.native-calendar-icon { font-size:23px; width:48px; height:48px; display:grid; place-items:center; background:var(--primary-bg); border-radius:15px; }
+.native-status-pill { font-size:10px; font-weight:600; color:var(--primary-dark); background:var(--lavender); padding:7px 10px; border-radius:100px; }
+.native-weekly-highlights { display:flex; flex-wrap:wrap; gap:10px; margin:16px 0; font-size:12px; color:var(--text-muted); }.native-weekly-highlights p { width:100%; color:var(--text); }
+.native-weekly-photos { display:flex; gap:8px; }.native-weekly-photos img { width:80px; max-width:30%; height:100px; object-fit:cover; border-radius:12px; }
+.native-open-link { display:block; font-size:13px; font-weight:700; margin-top:18px; color:var(--primary-dark); text-decoration:none; }
+.native-empty { text-align:center; padding:32px 20px; color:var(--text-muted); font-size:13px; }.native-empty>span { font-size:28px; }.native-empty h2,.native-empty h3 { color:var(--text); margin:12px 0; }
+.native-history-link { display:inline-block; text-decoration:none; color:var(--primary-dark); font-size:13px; margin-bottom:20px; font-weight:650; }
+.native-week-selector { display:flex; align-items:center; gap:14px; padding:16px; background:white; border-radius:16px; margin-bottom:24px; }.native-week-selector label { font-size:13px; white-space:nowrap; }.native-week-selector select { min-width:0; }
+.native-weeklycheckin .page>.card { margin-bottom:20px !important; }.native-weekly-submit { margin-top:6px; }
+.native-save-consultation { margin-bottom:24px; }
+.native-consultation-list { display:grid; gap:12px; margin:24px 0; }.native-consultation-list>a { display:flex; gap:16px; align-items:center; text-decoration:none; color:var(--text); }.native-consultation-list>a>div { flex:1; }.native-consultation-list h2 { font-size:16px; }.native-consultation-list p { font-size:12px; color:var(--text-muted); margin-top:8px; }.native-consultation-list>a>span:last-child { font-size:12px; color:var(--primary); font-weight:700; }
+.native-mobile-nav { display:none; }
+.skip-link { position:fixed; z-index:200; left:16px; top:-100px; padding:12px; background:white; color:var(--primary); }.skip-link:focus { top:16px; }
+.native-app .hero-banner { background:var(--lavender); color:var(--text); border-radius:22px !important; margin:20px 36px !important; }.native-app .hero-banner::before,.native-app .hero-banner::after { display:none; }.native-app .hero-banner button { color:var(--text) !important; }.native-app .hero-banner button[style*="background: white"] { background:var(--gold) !important; }
+.native-app .coach-client-shell>.hero-banner p,.native-app .coach-client-shell>.hero-banner h2 { color:var(--text); }.native-app .coach-client-shell>.hero-banner>div>div:first-child { color:var(--primary) !important; background:white !important; }
+.native-app .coach-client-shell>div:nth-last-child(2)>button[aria-pressed=true] { background:var(--primary); color:white; }
+.native-app .journal-review { border:1px solid var(--gold); border-top:4px solid var(--gold); }
+.native-app .journal-validation-actions .btn { background:var(--gold); }
+.native-app .workspace-heading h1 { font-size:32px; }
+.native-app .overview-stat { border:0; border-top:3px solid transparent; }.native-app .overview-stat.is-selected { border-top-color:var(--gold); background:white; }
+.native-app .workspace-client { padding:0; }.native-app .workspace-client-link { padding:22px; }.native-app .workspace-avatar { background:var(--lavender); }
+.native-auth { max-width:480px; }.native-auth form { background:white; padding:26px; border-radius:24px; }.native-auth input { min-height:50px; border-radius:12px; }.native-auth .btn { border-radius:12px; background:var(--primary); box-shadow:none; }
+/* Meal tiles mirror the iPhone's visible portions and separate half-step controls. */
+.native-meal-budget h2 { font-size:17px; margin-bottom:20px; }.native-meal-budget>p { font-size:13px; color:var(--text-muted); margin-bottom:18px; }
+.native-macro-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; }.native-macro-grid>div>div:first-child { display:flex; justify-content:space-between; gap:12px; font-size:13px; margin-bottom:10px; }.native-macro-grid small { display:block; margin-top:8px; color:var(--text-muted); font-size:11px; }
+.native-food-search { display:block; margin:20px 0; }.native-food-search input { background:white !important; border:0 !important; min-height:56px !important; padding:18px; }
+.native-meal-hint { font-size:12px; color:var(--text-muted); margin:4px 0 18px; }
+.native-food-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+.native-food-tile { position:relative; background:white; border:2px solid transparent; border-radius:24px; overflow:hidden; display:flex; flex-direction:column; }.native-food-tile.selected { background:var(--lavender); border-color:var(--primary); }
+.native-food-favorite { position:absolute; top:12px; right:12px; width:32px; height:32px; background:none; border:0; font-size:25px; color:var(--text); cursor:pointer; z-index:1; }
+.native-food-add { background:none; border:0; color:var(--text); font:inherit; display:flex; flex-direction:column; align-items:center; gap:10px; padding:24px 10px 18px; flex:1; width:100%; cursor:pointer; min-height:202px; }.native-food-emoji { font-size:38px; margin:0 0 6px; }.native-food-add strong { font-size:15px; line-height:1.4; }.native-food-add>span:not(.native-food-emoji) { font-size:12px; color:var(--text-muted); line-height:1.5; }.native-food-add small { font-size:11px; font-weight:650; }
+.native-food-quantity { display:flex; justify-content:space-between; align-items:center; padding:10px 8px; gap:2px; background:var(--gold-surface); }.native-food-tile.selected .native-food-quantity { background:var(--gold); }.native-food-quantity button { border:0; background:transparent; font:inherit; font-size:20px; color:var(--text); width:32px; height:32px; cursor:pointer; }.native-food-quantity button:disabled { opacity:.3; }.native-food-quantity output { font-size:12px; font-weight:750; white-space:nowrap; }
+.native-meal-basket { position:sticky; bottom:16px; background:var(--gold); border-radius:18px; margin:24px 0 0; overflow:hidden; box-shadow:0 5px 20px #1E0D3C12; z-index:2; }.native-meal-basket>button { padding:18px 22px; color:var(--text); background:none; border:0; display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; font:inherit; font-size:16px; font-weight:750; cursor:pointer; }.native-meal-basket>div { background:var(--gold-surface); padding:12px 20px; }.native-meal-basket p { display:flex; justify-content:space-between; gap:12px; padding:10px 0; font-size:12px; }
+@media (min-width:1200px) { .native-app .coach-workspace-shell .workspace-client-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media (max-width:1000px) { .native-app { grid-template-columns:190px minmax(0,1fr); }.native-sidebar { padding:28px 12px 18px; }.native-toolbar { padding:0 24px; }.native-app .app-shell>.page { padding-left:24px; padding-right:24px; }.native-food-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:760px) {
+ .native-app { display:block; }.native-sidebar { display:none; }.native-toolbar { padding:0 20px; height:70px; border-bottom:0; }.native-toolbar-context>span { display:none; }.native-toolbar-brand { font-size:22px; }.native-profile-menu>button { padding:10px; min-height:42px; }.native-profile-menu>button>span,.native-profile-menu>button>svg:last-child { display:none; }
+ .native-app .app-shell>.page { padding:14px 20px 120px; }.native-page-heading { margin-top:10px; margin-bottom:24px; }.native-page-heading h1 { font-size:29px; }.native-page-heading p:not(.journal-eyebrow) { font-size:13px; }
+ .native-app .card { padding:20px; border-radius:22px; }.native-app .workspace-client { padding:0; }.native-app .hero-banner { margin:12px 20px !important; }.native-app .workspace-heading h1 { font-size:28px; }
+ .native-mobile-nav { display:flex; position:fixed; bottom:max(10px,env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); width:calc(100% - 24px); max-width:560px; z-index:120; padding:7px 6px; background:#FFFFFFef; border:1px solid white; box-shadow:0 10px 34px #1E0D3C1c; border-radius:100px; backdrop-filter:blur(20px); }
+ .native-mobile-nav a { min-height:48px; flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; padding:6px 2px; text-decoration:none; color:var(--text); border-radius:100px; min-width:0; }.native-mobile-nav a span { font-size:9px; font-weight:650; }.native-mobile-nav a.active { color:var(--primary); background:#EEE7F4; }
+ .native-app .stat-card { padding:20px 16px; }.native-app .stat-value { font-size:25px; }.native-welcome .student-actions .btn { font-size:14px; }.native-app .section-title { font-size:20px; }
+ .native-portion-guide>div { flex-direction:column; gap:6px; }.native-portion-guide span { text-align:left; }.native-guide .card h2 { font-size:18px; }
+ .native-segments button { font-size:11px; padding:12px 7px; }.native-week-selector { align-items:flex-start; flex-direction:column; }.native-week-selector select { width:100%; }.native-consultation-list>a { flex-wrap:wrap; }.native-consultation-list>a>span:last-child { margin-left:auto; }
+ .native-macro-grid { gap:18px 14px; }.native-macro-grid>div>div:first-child { font-size:12px; }.native-food-grid { gap:12px; }.native-food-add { min-height:215px; padding:22px 10px 18px; }.native-food-add strong { font-size:14px; }.native-food-quantity { padding:8px 4px; }.native-food-quantity button { width:27px; }.native-food-quantity output { font-size:11px; }.native-meal-basket { bottom:90px; }.native-meal-basket>button { padding:16px; font-size:14px; }
+}
+@media (prefers-reduced-motion:reduce) { .native-app * { scroll-behavior:auto; transition:none !important; } }
+.native-estimated { display:flex; align-items:center; justify-content:space-between; gap:18px; font-size:14px; padding:18px 0; border-bottom:1px solid var(--native-line); }.native-estimated input { appearance:none; width:44px; height:26px; border-radius:20px; background:#DCD4E5; cursor:pointer; position:relative; flex-shrink:0; }.native-estimated input::after { content:''; position:absolute; width:20px; height:20px; border-radius:50%; top:3px; left:3px; background:white; }.native-estimated input:checked { background:var(--primary); }.native-estimated input:checked::after { left:21px; }
+.native-field-heading { font-size:14px; margin:22px 0 12px; }.native-choice-group { display:flex; gap:8px; }.native-choice-group button { flex:1; min-height:46px; background:#F8F5FB; border:1px solid transparent; border-radius:12px; font:inherit; font-size:12px; color:var(--text); cursor:pointer; }.native-choice-group button[aria-pressed=true] { background:var(--lavender); border-color:var(--primary); color:var(--primary-dark); font-weight:700; }.native-extra-activity { margin-top:18px; }.native-ratings button { font-size:15px; }.native-rating-labels { display:flex; justify-content:space-between; font-size:11px; color:var(--text-muted); margin-top:10px; }
+.native-app .native-progresspage .stat-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }.native-app .native-clientprofile .stat-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+@media(max-width:600px) { .native-app .native-progresspage .stat-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }.native-dailycheckin .native-row>label { font-size:14px; }.native-dailycheckin .native-row input { width:95px; font-size:15px; } }
+.native-measurement-timeline { margin-bottom:24px; }.native-measurement-timeline h2 { font-size:18px; letter-spacing:-.02em; }.native-measurement-timeline .input { min-height:40px; font-size:12px; }.native-chart { min-width:0; width:100%; }.native-chart-values { font-size:12px; color:var(--text-muted); margin-top:14px; }.native-chart-values summary { cursor:pointer; padding:8px 0; }.native-chart-values dl>div { display:flex; justify-content:space-between; padding:8px 0; border-top:1px solid var(--native-line); }
+.native-welcome .student-welcome-main h2 { font-size:25px; letter-spacing:-.03em; margin:12px 0; }.native-privacy-profile-link { display:flex; justify-content:space-between; gap:12px; color:var(--primary-dark); text-decoration:none; margin-bottom:22px; font-size:13px; font-weight:650; }.native-privacy-contact { margin-bottom:20px; }.native-privacy-contact h2 { font-size:18px; margin-bottom:14px; }.native-privacy-contact p { font-size:13px; line-height:1.7; color:var(--text-muted); margin:14px 0; }.native-privacy-contact .btn { margin:10px 0; }

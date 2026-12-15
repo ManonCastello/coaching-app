@@ -1,3 +1,4 @@
+import {validSplit} from '../utils/mealComposition';
 // src/pages/CoachClientDetail.js
 import React, { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
@@ -68,9 +69,10 @@ export default function CoachClientDetail() {
   const [weekGoals, setWeekGoals] = useState(null);
   const [clientConsultation, setClientConsultation] = useState(null);
   const [savingGoals, setSavingGoals] = useState(false);
-  const [mealSplit, setMealSplit] = useState({ morning: 25, lunch: 35, dinner: 30, snack: 0 });
+  const [mealSplit, setMealSplit] = useState({ morning: 30, lunch: 40, dinner: 30, snack: 0 });
   const [hasSnack, setHasSnack] = useState(false);
   const [savingMealSplit, setSavingMealSplit] = useState(false);
+  const [mealSplitError,setMealSplitError]=useState('');
   const [customFoods, setCustomFoods] = useState({ protein: [], carbs: [], fat: [] });
   const [newFood, setNewFood] = useState({ macro: 'protein', name: '', unit: 'g', gramsPerUnit: 100, protPer100g: '', carbsPer100g: '', fatPer100g: '', visual: '', emoji: '🍽️' });
   const [showAddFood, setShowAddFood] = useState(false);
@@ -96,7 +98,7 @@ export default function CoachClientDetail() {
           setClient(data);
           setTargets(data.targets || {});
           setInfoForm({ firstName: data.firstName, lastName: data.lastName, dob: data.dob || '', profession: data.profession || '', weight: data.weight, height: data.height, sex: data.sex, activityLevel: data.activityLevel, goal: data.goal });
-          setMealSplit(data.mealSplit || { morning: 25, lunch: 35, dinner: 30, snack: 0 });
+          setMealSplit(data.mealSplit || { morning: 30, lunch: 40, dinner: 30, snack: 0 });
           setHasSnack(!!(data.mealSplit?.snack > 0));
           setCustomFoods(data.customFoods || { protein: [], carbs: [], fat: [] });
           setStartForm({ weight: data.startWeight || data.weight || '', waist: data.startMeasurements?.waist || '', hips: data.startMeasurements?.hips || '', glutes: data.startMeasurements?.glutes || '', thighs: data.startMeasurements?.thighs || '', arms: data.startMeasurements?.arms || '' });
@@ -343,13 +345,13 @@ export default function CoachClientDetail() {
   }
 
   async function saveMealSplit() {
+    setMealSplitError('');
+    const split={...mealSplit,snack:hasSnack?(mealSplit.snack||10):0};
+    if(!validSplit(split)){setMealSplitError('La répartition doit totaliser 100 %. Ajuste les repas avant d’enregistrer.');return;}
     setSavingMealSplit(true);
-    const split = { ...mealSplit, snack: hasSnack ? (mealSplit.snack || 10) : 0 };
-    // Normaliser pour que le total = 100
-    const total = Object.values(split).reduce((a, b) => a + b, 0);
-    await updateDoc(doc(db, 'clients', clientId), { mealSplit: split, hasSnack });
-    setClient(p => ({ ...p, mealSplit: split, hasSnack }));
-    setSavingMealSplit(false); setSaved(true); setTimeout(() => setSaved(false), 2000);
+    try{await updateDoc(doc(db,'clients',clientId),{mealSplit:split,hasSnack});setClient(p=>({...p,mealSplit:split,hasSnack}));setSaved(true);setTimeout(()=>setSaved(false),2000);}
+    catch{setMealSplitError('La répartition n’a pas pu être enregistrée. Réessaie.');}
+    finally{setSavingMealSplit(false);}
   }
 
   async function saveCustomFood() {
@@ -1170,7 +1172,7 @@ export default function CoachClientDetail() {
               const wEnd = w.weekEnd;
               const wDays = entries.filter(e => wStart && wEnd && e.date >= wStart && e.date <= wEnd)
                 .map(e => ({ ...e, label: format(new Date(e.date), 'EEE', { locale: fr }) }));
-              const statsToShow = summarizeWeeklyDays(w.weekStats?.days || wDays);
+              const statsToShow = summarizeWeeklyDays(wDays.length ? wDays : w.weekStats?.days);
               const stepStats = summarizeWeeklySteps(wDays.length ? wDays : w.weekStats?.days);
               return (
               <div key={w.id} className="card">
@@ -1588,7 +1590,7 @@ export default function CoachClientDetail() {
                 )}
               </div>
 
-              <button className="btn btn-primary" style={{ marginTop: 16 }} onClick={saveMealSplit} disabled={savingMealSplit}>
+              <p className="native-section-note">Total : {Number(mealSplit.morning||0)+Number(mealSplit.lunch||0)+Number(mealSplit.dinner||0)+(hasSnack?Number(mealSplit.snack||10):0)} % / 100 %</p>{mealSplitError&&<p role="alert" className="alert alert-error">{mealSplitError}</p>}<button className="btn btn-primary" style={{ marginTop: 16 }} onClick={saveMealSplit} disabled={savingMealSplit}>
                 {savingMealSplit ? 'Enregistrement...' : '✅ Enregistrer le découpage'}
               </button>
             </div>

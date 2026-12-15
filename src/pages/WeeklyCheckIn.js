@@ -1,6 +1,7 @@
+import {PageHeading} from '../components/AppFrame';
 // src/pages/WeeklyCheckIn.js
 import React, { useState, useEffect, useRef } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { db } from '../firebase';
 import { doc, setDoc, getDoc, serverTimestamp, collection, query, where, getDocsFromServer } from 'firebase/firestore';
@@ -33,6 +34,8 @@ const PHOTO_SLOTS = [
 export default function WeeklyCheckIn({ coachMode }) {
   const { currentUser } = useAuth();
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const selectedBilanId = params.get('bilan');
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [saving, setSaving] = useState(false);
@@ -54,9 +57,9 @@ export default function WeeklyCheckIn({ coachMode }) {
   // Seven completed days; the day of submission is not included.
   // Pour les semaines passées : naviguer dans les bilans existants
   const todayStr = format(new Date(), 'yyyy-MM-dd');
-  const isCurrentWeek = weekOffset === 0;
+  const isCurrentWeek = !selectedBilanId && weekOffset === 0;
   // Navigation : semaine en cours = aujourd'hui, passées = bilans existants
-  const pastBilan = weekOffset > 0 ? existingBilansRef.current[weekOffset - 1] : null;
+  const pastBilan = selectedBilanId ? existingBilansRef.current.find(b => b.id === selectedBilanId) : weekOffset > 0 ? existingBilansRef.current[weekOffset - 1] : null;
   // weekKey = date de saisie (aujourd'hui pour le nouveau, date du bilan existant pour les anciens)
   const weekKey = isCurrentWeek ? todayStr : (pastBilan?.id || pastBilan?.weekKey || pastBilan?.weekStart || todayStr);
   const weekStart = isCurrentWeek ? format(subDays(new Date(), 7), 'yyyy-MM-dd') : pastBilan?.weekStart;
@@ -96,8 +99,8 @@ export default function WeeklyCheckIn({ coachMode }) {
         setExistingBilansCount(allBilans.length);
 
         // Déterminer weekKey selon offset
-        const isNow = weekOffset === 0;
-        const past = weekOffset > 0 ? allBilans[weekOffset - 1] : null;
+        const isNow = !selectedBilanId && weekOffset === 0;
+        const past = selectedBilanId ? allBilans.find(b => b.id === selectedBilanId) : weekOffset > 0 ? allBilans[weekOffset - 1] : null;
         if (!isNow && !past) { setLoadError('Ce bilan n’existe plus. Reviens au bilan actuel.'); return; }
         const wKey = isNow ? format(new Date(), 'yyyy-MM-dd') : (past?.id || past?.weekKey || past?.weekStart || format(new Date(), 'yyyy-MM-dd'));
         const wEnd = isNow ? format(subDays(new Date(), 1), 'yyyy-MM-dd') : past.weekEnd;
@@ -107,7 +110,7 @@ export default function WeeklyCheckIn({ coachMode }) {
 
         // Bilan de la semaine affichée
         const savedBilan = allBilans.find(bilan => bilan.id === wKey);
-        const previous = isNow ? allBilans.find(bilan => bilan.bilanDate < todayStr) : allBilans[weekOffset];
+        const previous = isNow ? allBilans.find(bilan => bilan.bilanDate < todayStr) : allBilans[allBilans.findIndex(b => b.id === past?.id) + 1];
         setPrevMeasurements(previous?.measurements || null);
         if (savedBilan) {
           const d = savedBilan;
@@ -134,7 +137,7 @@ export default function WeeklyCheckIn({ coachMode }) {
         if (!active) return;
         const entries = (snap?.docs || []).map(d => d.data()).sort((a, b) => a.date.localeCompare(b.date));
         if (entries.length > 0) {
-          const days = entries.map(e => ({ date: e.date, label: format(new Date(e.date), 'EEE', { locale: fr }), steps: e.steps ?? null, calories: e.calories || 0, protein: e.protein || 0, carbs: e.carbs || 0, fat: e.fat || 0 }));
+          const days = entries.map(e => ({ date: e.date, label: format(new Date(e.date), 'EEE', { locale: fr }), steps: e.steps ?? null, estimatedMeals: e.estimatedMeals, birthdayExcluded: e.birthdayExcluded, calories: e.calories || 0, protein: e.protein || 0, carbs: e.carbs || 0, fat: e.fat || 0 }));
           setWeekStats(summarizeWeeklyDays(days));
         } else {
           setWeekStats(summarizeWeeklyDays(savedBilan?.weekStats?.days));
@@ -279,12 +282,12 @@ export default function WeeklyCheckIn({ coachMode }) {
 
   const backUrl = coachMode ? '/coach' : '/dashboard';
 
-  if (loading) return <div className="app-shell student-workspace-shell"><div className="loading"><div className="spinner" /></div></div>;
+  if (loading) return <div className="app-shell student-workspace-shell native-weeklycheckin"><div className="loading"><div className="spinner" /></div></div>;
 
-  if (loadError) return <div className="app-shell student-workspace-shell"><div className="card" role="alert">{loadError}<Link to={backUrl}>Retour</Link></div></div>;
+  if (loadError) return <div className="app-shell student-workspace-shell native-weeklycheckin"><div className="card" role="alert">{loadError}<Link to={backUrl}>Retour</Link></div></div>;
 
   return (
-    <div className="app-shell student-workspace-shell">
+    <div className="app-shell student-workspace-shell native-weeklycheckin">
       <div className="top-nav">
         <Link to={backUrl} style={{ textDecoration: 'none', color: 'var(--text-muted)', fontSize: 22 }}>←</Link>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -299,6 +302,8 @@ export default function WeeklyCheckIn({ coachMode }) {
       </div>
 
       <div className="page">
+        <PageHeading eyebrow="MON RENDEZ-VOUS AVEC MOI" title="Mon bilan" description="Ta semaine dans son ensemble, au jour qui te convient."/><Link className="native-history-link" to="/bilans">📚 Mon journal des bilans →</Link><div className="native-week-selector"><label htmlFor="weekly-choice">📓 Choisir un bilan</label><select className="input" id="weekly-choice" value={selectedBilanId || ''} disabled={saving || !!uploadingSlot} onChange={e=>navigate(e.target.value?`/checkin/weekly?bilan=${encodeURIComponent(e.target.value)}`:'/checkin/weekly')}><option value="">Mon bilan actuel</option>{existingBilansRef.current.map(b=><option key={b.id} value={b.id}>{b.bilanDate?`Bilan du ${b.bilanDate}`:'Bilan sans date'}</option>)}</select></div>
+
         <p style={{ fontSize: 14, color: 'var(--text-muted)', marginBottom: 24 }}>📅 {weekLabel} · Bilan du {format(new Date(isCurrentWeek ? todayStr : pastBilan?.bilanDate || todayStr), 'd MMM yyyy', { locale: fr })}</p>
         {saved && <div className="alert alert-success">✅ Bilan enregistré !</div>}
 
@@ -397,10 +402,10 @@ export default function WeeklyCheckIn({ coachMode }) {
 
 
         {/* Week nutrition summary */}
-        {weekStats && weekStats.count > 0 && (
+        {profile?.coachingMode !== 'intuitif' && weekStats && weekStats.count > 0 && (
           <div className="card" style={{ marginBottom: 16 }}>
             <div style={{ fontWeight: 700, fontSize: 16, marginBottom: 4 }}>📊 Résumé nutritionnel de la semaine</div>
-            <p style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 16 }}>Basé sur {weekStats.count} jour{weekStats.count > 1 ? 's' : ''} avec calories renseignées.</p>
+            <p style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 16 }}>Basé sur {weekStats.count} jour{weekStats.count > 1 ? 's' : ''} avec apports renseignés, hors repas estimés et journées exclues.</p>
             {weekStats.incompleteCount > 0 && <p style={{ fontSize: 12, color: 'var(--warning)' }}>
               {weekStats.incompleteCount} journée(s) incomplète(s), exclue(s) des moyennes.
             </p>}
@@ -498,7 +503,7 @@ export default function WeeklyCheckIn({ coachMode }) {
           </div>
         </div>
 
-        <button className="btn btn-primary" onClick={handleSave} disabled={saving || !!uploadingSlot} style={{ marginBottom: 16 }}>
+        <button className="btn btn-gold native-weekly-submit" onClick={handleSave} disabled={saving || !!uploadingSlot} style={{ marginBottom: 16 }}>
           {saving ? 'Enregistrement...' : uploadingSlot ? 'Upload en cours...' : '✅ Envoyer le bilan'}
         </button>
       </div>

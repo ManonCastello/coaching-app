@@ -1,3 +1,4 @@
+import {PageHeading} from '../components/AppFrame';
 // src/pages/ClientDashboard.js
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -139,6 +140,7 @@ export default function ClientDashboard() {
       </div>
 
       <div className="page">
+        <PageHeading eyebrow={todayLabel} title={`Bonjour ${profile.firstName || ''}`} description="Un pas à la fois."/>
 
         <StudentWelcome hasJournal={!!todayEntry} submittedToday={submittedToday} bilanSource={bilanSource} />
         {bilanError && <div className="card" role="alert">{bilanError}</div>}

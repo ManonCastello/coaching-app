@@ -16,13 +16,19 @@ import MealPlan from './pages/MealPlan';
 import ConsultationForm from './pages/ConsultationForm';
 import InvitationPage from './pages/InvitationPage';
 
+import AppFrame from './components/AppFrame';
+import PrivacyContact from './pages/PrivacyContact';
+import WeeklyJournal from './pages/WeeklyJournal';
+import StudentGuide from './pages/StudentGuide';
+import CoachConsultations from './pages/CoachConsultations';
 import './styles/global.css';
+import './styles/native-web.css';
 
 function PrivateRoute({ children, requireCoach }) {
   const { currentUser, userRole } = useAuth();
   if (!currentUser) return <Navigate to="/login" />;
   if (requireCoach && userRole !== 'coach') return <Navigate to="/dashboard" />;
-  return children;
+  return <AppFrame key={currentUser.uid}>{children}</AppFrame>;
 }
 
 function AppRoutes() {
@@ -46,12 +52,17 @@ function AppRoutes() {
       <Route path="/checkin/daily" element={<PrivateRoute><DailyCheckIn /></PrivateRoute>} />
       <Route path="/checkin/weekly" element={<PrivateRoute><WeeklyCheckIn /></PrivateRoute>} />
       <Route path="/profile" element={<PrivateRoute><ClientProfile /></PrivateRoute>} />
+      <Route path="/privacy" element={<PrivateRoute><PrivacyContact /></PrivateRoute>} />
+      <Route path="/bilans" element={<PrivateRoute><WeeklyJournal /></PrivateRoute>} />
+      <Route path="/guide" element={<PrivateRoute><StudentGuide /></PrivateRoute>} />
       <Route path="/progress" element={<PrivateRoute><ProgressPage /></PrivateRoute>} />
       <Route path="/mealplan" element={<PrivateRoute><MealPlan /></PrivateRoute>} />
-      <Route path="/coach/consultation/:consultId" element={<PrivateRoute><ConsultationForm /></PrivateRoute>} />
+      <Route path="/coach/consultation/:consultId" element={<PrivateRoute requireCoach><ConsultationForm /></PrivateRoute>} />
 
       {/* Coach-only routes */}
       <Route path="/coach" element={<PrivateRoute requireCoach><CoachDashboard /></PrivateRoute>} />
+      <Route path="/coach/consultations" element={<PrivateRoute requireCoach><CoachConsultations /></PrivateRoute>} />
+      <Route path="/coach/guide" element={<PrivateRoute requireCoach><StudentGuide coach /></PrivateRoute>} />
       <Route path="/coach/client/:clientId" element={<PrivateRoute requireCoach><CoachClientDetail /></PrivateRoute>} />
 
       <Route path="*" element={

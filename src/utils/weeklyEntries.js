@@ -25,14 +25,15 @@ export function readWeeklyEntries(snapshot, count) {
 // Zero calories mean an incomplete food log, not a day without food.
 export function summarizeWeeklyDays(days) {
   if (!Array.isArray(days) || !days.length) return null;
-  const completeDays = days.filter(day => Number(day.calories) > 0);
+  const completeDays = days.filter(day => Number(day.calories) > 0 && !day.estimatedMeals && !day.birthdayExcluded);
   const avg = key => completeDays.length
     ? Math.round(completeDays.reduce((sum, day) => sum + (Number(day[key]) || 0), 0) / completeDays.length)
     : null;
   return {
     days: days.map(day => ({ ...day, calories: Number(day.calories) > 0 ? Number(day.calories) : null })),
     count: completeDays.length,
-    incompleteCount: days.length - completeDays.length,
+    incompleteCount: days.filter(day => !(Number(day.calories) > 0)).length,
+    estimatedCount: days.filter(day => Number(day.calories) > 0 && (day.estimatedMeals || day.birthdayExcluded)).length,
     avgCalories: avg('calories'), avgProtein: avg('protein'), avgCarbs: avg('carbs'), avgFat: avg('fat'),
   };
 }

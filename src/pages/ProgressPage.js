@@ -37,7 +37,7 @@ export default function ProgressPage() {
     load();
   }, [currentUser.uid]);
 
-  if (loading) return <div className="app-shell"><div className="loading"><div className="spinner" /></div></div>;
+  if (loading) return <div className="app-shell student-workspace-shell"><div className="loading"><div className="spinner" /></div></div>;
 
   // ── Poids ──
   const weights = dailyEntries.filter(e => e.weight).map(e => ({
@@ -91,7 +91,7 @@ export default function ProgressPage() {
   const weightsSinceBilan = weights.filter(w => !lastBilanDate || w.date >= lastBilanDate);
 
   return (
-    <div className="app-shell">
+    <div className="app-shell student-workspace-shell">
       <div className="top-nav">
         <Link to="/dashboard" style={{ textDecoration: 'none', color: 'var(--text-muted)', fontSize: 22 }}>←</Link>
         <div className="top-nav-title">Mes progrès</div>

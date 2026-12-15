@@ -3,11 +3,11 @@ import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { db } from '../firebase';
-import { doc, getDoc, collection, query, orderBy, limit, getDocs, setDoc, serverTimestamp } from 'firebase/firestore';
-import { format, startOfWeek, subDays } from 'date-fns';
+import { doc, getDoc, collection, query, orderBy, limit, getDocs } from 'firebase/firestore';
+import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import TabBar from '../components/TabBar';
-import { getTargetsForDate } from '../utils/getTargetsForDate';
+import StudentWelcome from '../components/StudentWelcome';
 import CoachToggle from '../components/CoachToggle';
 import useWeeklyEntries from '../hooks/useWeeklyEntries';
 import { wasSubmittedToday } from '../utils/weeklyEntries';
@@ -20,7 +20,6 @@ export default function ClientDashboard() {
   const navigate = useNavigate();
   const [profile, setProfile] = useState(null);
   const [todayEntry, setTodayEntry] = useState(null);
-  const [recentEntries, setRecentEntries] = useState([]);
   const [weekBalance, setWeekBalance] = useState(null);
   const [balancePending,setBalancePending]=useState(false);
   const [weekGoals, setWeekGoals] = useState(null);
@@ -29,27 +28,33 @@ export default function ClientDashboard() {
   const [journalLimit, setJournalLimit] = useState(7);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('today');
+  const [loadError, setLoadError] = useState('');
+  const [reload, setReload] = useState(0);
+  const [loadedUid, setLoadedUid] = useState(null);
 
   const today = format(new Date(), 'yyyy-MM-dd');
   const { entries: bilans, error: bilanError, source: bilanSource } = useWeeklyEntries(currentUser.uid);
   const submittedToday = wasSubmittedToday(bilans, today);
   const todayLabel = format(new Date(), "EEEE d MMMM yyyy", { locale: fr });
-  const weekKey = format(startOfWeek(new Date(), { weekStartsOn: 1 }), 'yyyy-MM-dd');
 
-  async function loadData() {
+  useEffect(() => {
+    let active = true;
+    setLoading(true); setLoadError(''); setProfile(null); setTodayEntry(null); setTodayGoalChecks(null); setAllEntries([]); setWeekGoals(null); setWeekBalance(null); setBalancePending(false);
+    async function loadData() {
     try {
       const profileDoc = await getDoc(doc(db, 'clients', currentUser.uid));
-      if (!profileDoc.exists()) { setLoading(false); return; }
+      if(!active) return;
+      if (!profileDoc.exists()) return;
       const p = profileDoc.data();
       setProfile(p);
 
-      const [todayDoc, entriesSnap, resetDoc, wgSnap] = await Promise.all([
+      const [todayDoc, entriesSnap, wgSnap] = await Promise.all([
         getDoc(doc(db, 'clients', currentUser.uid, 'dailyEntries', today)),
         getDocs(query(collection(db, 'clients', currentUser.uid, 'dailyEntries'), orderBy('date', 'desc'), limit(90))),
-        getDoc(doc(db, 'clients', currentUser.uid, 'weekResets', weekKey)),
         getDocs(query(collection(db, 'clients', currentUser.uid, 'weekGoals'), orderBy('weekStart', 'desc'), limit(1))),
       ]);
 
+      if(!active) return;
       if (todayDoc.exists()) {
         setTodayEntry(todayDoc.data());
         setTodayGoalChecks(todayDoc.data().goalChecks || null);
@@ -57,13 +62,13 @@ export default function ClientDashboard() {
 
       const entries = entriesSnap.docs.map(d => d.data());
       setAllEntries(entries);
-      setRecentEntries([...entries].slice(0, 7).reverse());
 
       if (!wgSnap.empty) setWeekGoals(wgSnap.docs[0].data());
 
       if ((p.coachingMode || 'tracking') !== 'intuitif') {
         if(auditedMutationsEnabled){
           const last=await readValidatedEntry(currentUser.uid,{throughDay:today});
+          if(!active) return;
           const pending=last?.balanceCalculation?.state==='pending';
           setBalancePending(pending);setWeekBalance(pending?null:Math.round(last?.dailyBalance??0));
         }else{
@@ -73,18 +78,21 @@ export default function ClientDashboard() {
         setWeekBalance(lastLocked ? Math.round(lastLocked.dailyBalance) : 0);
         }
       }
-    } catch (e) { console.error('loadData error:', e); }
-    setLoading(false);
-  }
-
-  useEffect(() => { loadData(); }, [currentUser.uid, today]);
+    } catch { if(active) setLoadError('Ton suivi n’a pas pu être chargé. Vérifie ta connexion et réessaie.'); }
+    finally { if(active) {setLoadedUid(currentUser.uid); setLoading(false);} }
+    }
+    loadData();
+    return () => {active = false;};
+  }, [currentUser.uid, today, reload]);
 
   function handleToggle() { switchMode(); navigate('/coach'); }
 
-  if (loading) return <div className="app-shell"><div className="loading"><div className="spinner" /></div></div>;
+  if (loading || loadedUid !== currentUser.uid) return <div className="app-shell student-workspace-shell"><div className="loading"><div className="spinner" /></div></div>;
+
+  if(loadError) return <div className="app-shell student-workspace-shell"><div className="page"><div className="card" role="alert"><p>{loadError}</p><button className="btn btn-secondary" onClick={() => setReload(value => value + 1)}>Réessayer</button></div></div><TabBar /></div>;
 
   if (!profile) return (
-    <div className="app-shell" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '40px 24px', textAlign: 'center' }}>
+    <div className="app-shell student-workspace-shell" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '40px 24px', textAlign: 'center' }}>
       <div style={{ fontSize: 64, marginBottom: 20 }}>⚜️</div>
       <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 24, fontWeight: 700, marginBottom: 12 }}>Pas encore de profil élève</h2>
       <Link to="/register" style={{ textDecoration: 'none' }}>
@@ -97,12 +105,12 @@ export default function ClientDashboard() {
   );
 
   const { targets } = profile;
-  const todayCalories = todayEntry?.calories || 0;
-  const todaySteps = todayEntry?.steps || 0;
+  const todayCalories = todayEntry?.calories ?? null;
+  const todaySteps = todayEntry?.steps ?? null;
   const todayWeight = todayEntry?.weight || null;
-  const baseCalories = targets?.calories || 2000;
-  const caloriePct = Math.min(100, Math.round((todayCalories / baseCalories) * 100));
-  const stepPct = Math.min(100, Math.round((todaySteps / (targets?.steps || 10000)) * 100));
+  const baseCalories = targets?.calories > 0 ? targets.calories : null;
+  const caloriePct = baseCalories && todayCalories !== null ? Math.min(100, Math.max(0, Math.round((todayCalories / baseCalories) * 100))) : null;
+  const stepPct = targets?.steps > 0 && todaySteps !== null ? Math.min(100, Math.max(0, Math.round((todaySteps / targets.steps) * 100))) : null;
   const balanceColor = weekBalance === null ? 'var(--text-muted)'
     : weekBalance > 200 ? 'var(--warning)'
     : weekBalance < -200 ? 'var(--danger)'
@@ -114,7 +122,7 @@ export default function ClientDashboard() {
   ];
 
   return (
-    <div className="app-shell">
+    <div className="app-shell student-workspace-shell">
       <div className="top-nav">
         <div>
           <div style={{ fontSize: 11, color: 'var(--text-muted)', textTransform: 'capitalize' }}>{todayLabel}</div>
@@ -132,34 +140,8 @@ export default function ClientDashboard() {
 
       <div className="page">
 
-        {/* Banners */}
-        <div style={{ background: 'linear-gradient(135deg, #F59E0B, #D97706)', borderRadius: 'var(--radius)', padding: '16px 20px', marginBottom: 16, color: 'white', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <div>
-            <p style={{ fontSize: 12, opacity: 0.85, marginBottom: 2 }}>📋 Bilan des 7 derniers jours</p>
-            <div style={{ fontFamily: 'var(--font-display)', fontSize: 16, fontWeight: 700 }}>
-              {submittedToday ? 'Bilan envoyé aujourd’hui ✅' : 'Bilan hebdomadaire'}
-            </div>
-            {submittedToday && <p style={{ fontSize: 12, marginTop: 4 }}>
-              {bilanSource === 'server' ? 'Enregistrement confirmé.' : 'Enregistrement en cours de vérification.'}
-            </p>}
-          </div>
-          <Link to="/checkin/weekly" style={{ textDecoration: 'none' }}>
-            <button style={{ background: 'white', color: '#D97706', border: 'none', borderRadius: 'var(--radius-full)', padding: '8px 16px', fontWeight: 700, cursor: 'pointer', fontFamily: 'var(--font-body)', fontSize: 13 }}>{submittedToday ? 'Consulter →' : 'Remplir →'}</button>
-          </Link>
-        </div>
+        <StudentWelcome hasJournal={!!todayEntry} submittedToday={submittedToday} bilanSource={bilanSource} />
         {bilanError && <div className="card" role="alert">{bilanError}</div>}
-        {!todayEntry && (
-          <div style={{ background: 'linear-gradient(135deg, var(--primary), var(--accent))', borderRadius: 'var(--radius)', padding: '20px', marginBottom: 16, color: 'white', position: 'relative', overflow: 'hidden' }}>
-            <div style={{ position: 'relative', zIndex: 1 }}>
-              <p style={{ fontSize: 13, opacity: 0.85, marginBottom: 6 }}>📋 Pas encore rempli aujourd'hui</p>
-              <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 20, marginBottom: 12 }}>Suivi quotidien</h3>
-              <Link to="/checkin/daily" style={{ textDecoration: 'none' }}>
-                <button style={{ background: 'white', color: 'var(--primary)', border: 'none', borderRadius: 'var(--radius-full)', padding: '10px 20px', fontWeight: 700, cursor: 'pointer', fontFamily: 'var(--font-body)', fontSize: 14 }}>Remplir maintenant →</button>
-              </Link>
-            </div>
-            <div style={{ position: 'absolute', top: -20, right: -20, width: 100, height: 100, background: 'rgba(255,255,255,0.08)', borderRadius: '50%' }} />
-          </div>
-        )}
 
         {/* Onglets */}
         <div style={{ display: 'flex', borderBottom: '2px solid var(--border-light)', marginBottom: 20 }}>
@@ -186,21 +168,22 @@ export default function ClientDashboard() {
               {(profile.coachingMode || 'tracking') !== 'intuitif' && (
                 <div className="stat-card">
                   <div className="stat-label">Calories</div>
-                  <div className="stat-value">{todayCalories.toLocaleString()}<span className="stat-unit">/ {baseCalories.toLocaleString()}</span></div>
-                  <div className="progress-bar" style={{ marginTop: 8 }}><div className="progress-fill" style={{ width: `${caloriePct}%` }} /></div>
+                  <div className="stat-value">{todayCalories === null ? '—' : Number(todayCalories).toLocaleString('fr-FR')}<span className="stat-unit">{baseCalories ? ` / ${Number(baseCalories).toLocaleString('fr-FR')}` : ' kcal'}</span></div>
+                  {caloriePct !== null && <div className="progress-bar" role="progressbar" aria-label="Calories renseignées" aria-valuenow={caloriePct} aria-valuemin={0} aria-valuemax={100} style={{ marginTop: 8 }}><div className="progress-fill" style={{ width: `${caloriePct}%` }} /></div>}
                 </div>
               )}
               <div className="stat-card">
                 <div className="stat-label">Pas</div>
-                <div className="stat-value">{todaySteps.toLocaleString()}<span className="stat-unit">/ {(targets?.steps || 10000).toLocaleString()}</span></div>
-                <div className="progress-bar" style={{ marginTop: 8 }}><div className="progress-fill" style={{ width: `${stepPct}%` }} /></div>
+                <div className="stat-value">{todaySteps === null ? '—' : Number(todaySteps).toLocaleString('fr-FR')}<span className="stat-unit">{targets?.steps > 0 ? ` / ${Number(targets.steps).toLocaleString('fr-FR')}` : ' pas'}</span></div>
+                {stepPct !== null && <div className="progress-bar" role="progressbar" aria-label="Pas renseignés" aria-valuenow={stepPct} aria-valuemin={0} aria-valuemax={100} style={{ marginTop: 8 }}><div className="progress-fill" style={{ width: `${stepPct}%` }} /></div>}
               </div>
               <div className="stat-card">
-                <div className="stat-label">Poids du jour</div>
+                <div className="stat-label">⚖️ Poids du jour</div>
                 <div className="stat-value" style={{ color: 'var(--primary)' }}>{todayWeight || '—'}<span className="stat-unit">kg</span></div>
               </div>
+              <div className="stat-card"><div className="stat-label">😴 Sommeil</div><div className="stat-value">{todayEntry?.sleep != null && todayEntry.sleep !== '' ? Number(todayEntry.sleep).toLocaleString('fr-FR', {maximumFractionDigits: 1}) : '—'}<span className="stat-unit"> h</span></div></div>
               {(profile.coachingMode || 'tracking') !== 'intuitif' && (weekBalance !== null||balancePending) && (
-                <div className="stat-card" style={{ border: '1.5px solid ' + balanceColor + '20' }}>
+                <div className="stat-card student-balance-card">
                   <div className="stat-label">{auditedMutationsEnabled?'Solde validé':'Balance semaine'}</div>
                   <div className="stat-value" style={{ color: balanceColor, fontSize: 20 }}>
                     {balancePending?'En attente':<>{weekBalance > 0 ? '+' : ''}{weekBalance}<span className="stat-unit">kcal</span></>}
@@ -234,7 +217,7 @@ export default function ClientDashboard() {
                       status = todayGoalChecks?.fruits?.done ? 'Atteint ✅' : 'Pas encore';
                     } else if (goal.key === 'junkfood') {
                       const cal = todayGoalChecks?.junkfood?.calories;
-                      label = `🍕 Malbouffe (max ${goal.maxCalories || 300} kcal)`;
+                      label = `🍕 Aliments plaisir (max ${goal.maxCalories || 300} kcal)`;
                       status = cal ? `${cal} kcal` : 'Non renseigné';
                     }
                     return (
@@ -245,7 +228,7 @@ export default function ClientDashboard() {
                     );
                   })}
                   <div style={{ marginTop: 12, textAlign: 'center' }}>
-                    <a href="/checkin/daily" style={{ fontSize: 13, color: 'var(--primary)', fontWeight: 600, textDecoration: 'none' }}>✏️ Compléter mon suivi du jour →</a>
+                    <a href="/checkin/daily" style={{ fontSize: 13, color: 'var(--primary)', fontWeight: 600, textDecoration: 'none' }}>✏️ Remplir mon journal →</a>
                   </div>
                 </div>
               </>
@@ -325,8 +308,8 @@ export default function ClientDashboard() {
                   { icon: '🌾', label: 'Glucides', value: `${targets?.carbs || '—'} g`, color: '#EC4899' },
                   { icon: '🥑', label: 'Lipides', value: `${targets?.fat || '—'} g`, color: '#7C3AED' },
                 ] : []),
-                { icon: '👟', label: 'Pas / jour', value: (targets?.steps || 10000).toLocaleString(), color: 'var(--success)' },
-                { icon: '🏋️', label: 'Séances / semaine', value: targets?.sessionsPerWeek || 3, color: 'var(--primary)' },
+                { icon: '👟', label: 'Pas / jour', value: targets?.steps != null ? Number(targets.steps).toLocaleString('fr-FR') : '—', color: 'var(--success)' },
+                { icon: '🏋️', label: 'Séances / semaine', value: targets?.sessionsPerWeek ?? '—', color: 'var(--primary)' },
               ].map(t => (
                 <div key={t.label} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 0', borderBottom: '1px solid var(--border-light)' }}>
                   <span style={{ fontSize: 14, color: 'var(--text-muted)' }}>{t.icon} {t.label}</span>
@@ -396,10 +379,7 @@ export default function ClientDashboard() {
 
       </div>
       {auditedMutationsEnabled && <div className="page">
-        <details>
-          <summary style={{cursor:'pointer', fontWeight:700, padding:'12px 0'}}>📝 Les mises à jour de ma coach</summary>
-          <CoachAuditHistory clientId={currentUser.uid} audience="student" hideValues={profile.coachingMode === 'intuitif'} />
-        </details>
+        <CoachAuditHistory clientId={currentUser.uid} audience="student" hideValues={profile.coachingMode === 'intuitif'} />
       </div>}
       <TabBar />
     </div>

@@ -68,3 +68,18 @@ test.each(['','OK'])('coach can confirm with optional comment %p',async reason=>
   expect(call.mock.calls[1][0]).toMatchObject({action:'validateCoachDaily',reason});
   expect(saved).toHaveBeenCalledTimes(1);
 });
+
+test('inline coach review validates with one click after showing the server summary',async()=>{
+  const call=jest.fn().mockResolvedValue({data});httpsCallable.mockReturnValue(call);const saved=jest.fn();
+  await act(async()=>root.render(<DailyValidation coachMode presentation="inline" clientId="pupil" day="2026-10-26" onSaved={saved}/>));
+  expect(container.querySelector('[role=dialog]')).toBeNull();
+  expect(container.textContent).toContain('Solde après validation');
+  expect(container.textContent).toContain('430 kcal');
+  expect(call).toHaveBeenCalledTimes(1);
+  expect(call.mock.calls[0][0].action).toBe('previewCoachDaily');
+  expect(container.querySelector('.journal-comment').open).toBe(false);
+  expect(container.querySelector('.journal-calculation').open).toBe(false);
+  await act(async()=>container.querySelector('.btn-primary').click());
+  expect(call.mock.calls[1][0]).toMatchObject({action:'validateCoachDaily',reason:'',confirmationToken:data.confirmationToken});
+  expect(saved).toHaveBeenCalledTimes(1);
+});

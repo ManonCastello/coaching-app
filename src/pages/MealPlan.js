@@ -186,7 +186,7 @@ export default function MealPlan() {
   if (!isIntuitif) macrobars.push({ label: 'Calories', eaten: eaten.kcal, budget: budget.cal, pct: calPct, color: '#6B7280', unit: 'kcal' });
 
   return (
-    <div className="app-shell">
+    <div className="app-shell student-workspace-shell">
       <div className="top-nav">
         <Link to="/dashboard" style={{ textDecoration: 'none', color: 'var(--text-muted)', fontSize: 22 }}>{'<'}</Link>
         <div className="top-nav-title">Fiches repas</div>

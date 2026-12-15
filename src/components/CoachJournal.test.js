@@ -1,0 +1,53 @@
+import React from 'react';
+import {createRoot} from 'react-dom/client';
+import {act as legacyAct} from 'react-dom/test-utils';
+import {httpsCallable} from 'firebase/functions';
+import CoachJournal from './CoachJournal';
+jest.mock('../firebase',()=>({db:{app:{}}}));
+jest.mock('firebase/functions',()=>({getFunctions:jest.fn(()=>({})),httpsCallable:jest.fn()}));
+jest.mock('firebase/firestore',()=>({collection:jest.fn(),query:jest.fn(),orderBy:jest.fn(),limit:jest.fn(),getDocsFromServer:jest.fn()}));
+const act=React.act||legacyAct;
+const preview={confirmationToken:'f'.repeat(64),breakdown:{tracking:true,carry:350,base:2000,target:2020,intake:2100,delta:80,total:430}};
+const initial=[{date:'2026-12-15',calories:2100,steps:0,sleep:7.6},{date:'2026-12-13',locked:true,dailyBalance:350},{date:'2026-12-14',calories:2000,steps:8000,notes:'Ressenti synthétique'}];
+let root,container,call;
+beforeEach(()=>{
+  global.IS_REACT_ACT_ENVIRONMENT=true;container=document.createElement('div');document.body.appendChild(container);root=createRoot(container);
+  jest.clearAllMocks();Object.defineProperty(global,'crypto',{configurable:true,value:{randomUUID:()=> 'journal-operation'}});
+  call=jest.fn().mockResolvedValue({data:preview});httpsCallable.mockReturnValue(call);
+});
+afterEach(()=>{act(()=>root.unmount());container.remove();});
+test('reviews oldest pending day, then advances after a single confirmed mutation without loading audit logs',async()=>{
+  let entries=initial;
+  const render=()=>root.render(<CoachJournal clientId="pupil" entries={entries} tracking onRefresh={refresh} onUnlock={()=>{}}/>);
+  const refresh=jest.fn(async()=>{entries=entries.map(e=>e.date==='2026-12-14'?{...e,locked:true}:e);render();});
+  await act(async()=>render());
+  expect(container.querySelector('.journal-review h3').textContent).toBe('lundi 14 décembre');
+  expect(call).toHaveBeenCalledTimes(1);expect(call.mock.calls[0][0]).toMatchObject({action:'previewCoachDaily',day:'2026-12-14'});
+  expect(container.querySelector('.journal-audit').open).toBe(false);
+  await act(async()=>container.querySelector('.journal-review .btn-primary').click());
+  expect(refresh).toHaveBeenCalledTimes(1);
+  expect(call.mock.calls.filter(([body])=>body.action==='validateCoachDaily')).toHaveLength(1);
+  expect(container.querySelector('.journal-review h3').textContent).toBe('mardi 15 décembre');
+  expect(call.mock.calls[2][0]).toMatchObject({action:'previewCoachDaily',day:'2026-12-15'});
+});
+test('successful validation is not presented as failed or offered twice when the subsequent refresh fails',async()=>{
+  const refresh=jest.fn().mockRejectedValue(new Error('offline'));
+  await act(async()=>root.render(<CoachJournal clientId="pupil" entries={initial} tracking onRefresh={refresh} onUnlock={()=>{}}/>));
+  await act(async()=>container.querySelector('.journal-review .btn-primary').click());
+  expect(container.querySelector('[role=status]').textContent).toContain('Journée validée');
+  expect(container.querySelector('[role=status]').textContent).toContain('relecture');
+  expect(container.querySelector('.journal-review h3').textContent).toBe('mardi 15 décembre');
+  expect(call.mock.calls.filter(([body])=>body.action==='validateCoachDaily')).toHaveLength(1);
+});
+test('pending filter and zero steps remain distinct from missing data; reopening uses the selected entry',async()=>{
+  const unlock=jest.fn();
+  await act(async()=>root.render(<CoachJournal clientId="pupil" entries={initial} tracking onRefresh={()=>{}} onUnlock={unlock}/>));
+  const list=()=>container.querySelector('.journal-day-list');
+  expect(list().textContent).toContain('0');
+  expect(list().textContent).toContain('Non renseigné');
+  await act(async()=>[...container.querySelectorAll('button')].find(b=>b.textContent==='Rouvrir la journée').click());
+  expect(unlock).toHaveBeenCalledWith(initial[1]);
+  await act(async()=>[...container.querySelectorAll('.journal-filters button')].find(b=>b.textContent==='À valider').click());
+  expect(list().children).toHaveLength(2);
+  expect(list().textContent).not.toContain('dimanche 13 décembre');
+});

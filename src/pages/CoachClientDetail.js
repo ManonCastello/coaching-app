@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { db } from '../firebase';
-import { doc, getDoc, updateDoc, deleteDoc, collection, query, orderBy, limit, getDocs, setDoc, serverTimestamp } from 'firebase/firestore';
+import { getDocsFromServer, doc, getDoc, updateDoc, deleteDoc, collection, query, orderBy, limit, getDocs, setDoc, serverTimestamp } from 'firebase/firestore';
 import { format, startOfWeek, subDays } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { LineChart, Line, BarChart, Bar, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis, CartesianGrid } from 'recharts';
@@ -11,9 +11,8 @@ import { calculateBMR, calculateTDEE, calculateAgeFromDOB, FORMULES, WEEK_DAYS }
 import PhotoViewer from '../components/PhotoViewer';
 import { summarizeWeeklyDays, summarizeWeeklySteps } from '../utils/weeklyEntries';
 import useWeeklyEntries from '../hooks/useWeeklyEntries';
-import CoachAuditHistory from '../components/CoachAuditHistory';
 import AuditedCoachAction, {auditedMutationsEnabled} from '../components/AuditedCoachAction';
-import DailyValidation from '../components/DailyValidation';
+import CoachJournal from '../components/CoachJournal';
 import {readValidatedEntry} from '../utils/validatedBalance';
 import ProgressPhoto from '../components/ProgressPhoto';
 import {privatePhotosEnabled,uploadPrivatePhoto} from '../utils/privatePhotos';
@@ -24,8 +23,9 @@ export default function CoachClientDetail() {
   const navigate = useNavigate();
   const [client, setClient] = useState(null);
   const [auditRequest, setAuditRequest] = useState(null);
-  const [validationDay,setValidationDay]=useState(null);
   const [entries, setEntries] = useState([]);
+  const journalRefreshScope=React.useRef(null),journalRefreshSequence=React.useRef(0);
+  journalRefreshScope.current=`${currentUser?.uid||''}/${clientId}`;
   const { entries: weeklyEntries, setEntries: setWeeklyEntries, error: weeklyError,
     loading: weeklyLoading, refreshing: weeklyRefreshing, source: weeklySource,
     syncedAt: weeklySyncedAt, refresh: refreshWeekly } = useWeeklyEntries(clientId);
@@ -213,6 +213,17 @@ export default function CoachClientDetail() {
     setSaving(false);
   }
 
+  async function refreshJournal() {
+    const scope=journalRefreshScope.current,sequence=++journalRefreshSequence.current;
+    const [snapshot,last] = await Promise.all([
+      getDocsFromServer(query(collection(db,'clients',clientId,'dailyEntries'),orderBy('date','desc'),limit(30))),
+      readValidatedEntry(clientId,{throughDay:format(new Date(),'yyyy-MM-dd')})
+    ]);
+    if(journalRefreshScope.current!==scope||journalRefreshSequence.current!==sequence)return;
+    setEntries(snapshot.docs.map(item=>item.data()).reverse());
+    setValidatedEntry(last);
+  }
+
   async function saveCoaching() {
     setSaving(true);
     try {
@@ -395,8 +406,8 @@ export default function CoachClientDetail() {
     navigate('/coach');
   }
 
-  if (loading) return <div className="app-shell"><div className="loading"><div className="spinner" /></div></div>;
-  if (!client) return <div className="app-shell"><div className="card" role="alert">{loadError || 'Client introuvable.'}<Link to="/coach">Retour aux clients</Link></div></div>;
+  if (loading) return <div className="app-shell coach-client-shell"><div className="loading"><div className="spinner" /></div></div>;
+  if (!client) return <div className="app-shell coach-client-shell"><div className="card" role="alert">{loadError || 'Client introuvable.'}<Link to="/coach">Retour aux clients</Link></div></div>;
 
   const age = calculateAgeFromDOB(client.dob);
   const bmr = calculateBMR({ weight: client.weight, height: client.height, age, sex: client.sex });
@@ -434,13 +445,12 @@ export default function CoachClientDetail() {
     { key: 'journal', label: '📋 Journal' },
     { key: 'bilans', label: '📅 Bilans' },
     { key: 'targets', label: '🎯 Objectifs' },
-    { key: 'consultation', label: '📋' },
+    { key: 'consultation', label: '📋 Consultation' },
   ];
 
   return (
-    <div className="app-shell">
+    <div className="app-shell coach-client-shell">
       {auditRequest && <AuditedCoachAction command={auditRequest} onClose={() => setAuditRequest(null)} onSaved={() => window.location.reload()} />}
-      {validationDay&&<DailyValidation key={`${clientId}/${validationDay}`} coachMode clientId={clientId} day={validationDay} onClose={()=>setValidationDay(null)} onSaved={()=>window.location.reload()}/>}
       <div className="top-nav">
         <Link to="/coach" style={{ textDecoration: 'none', color: 'var(--text-muted)', fontSize: 22 }}>←</Link>
         <div className="top-nav-title" style={{ fontSize: 15 }}>{client.firstName} {(client.lastName || '').toUpperCase()}</div>
@@ -480,7 +490,7 @@ export default function CoachClientDetail() {
       {/* Tabs */}
       <div style={{ display: 'flex', borderBottom: '1px solid var(--border-light)', overflowX: 'auto', padding: '0 20px', gap: 4, marginTop: 8 }}>
         {tabs.map(t => (
-          <button key={t.key} onClick={() => setActiveTab(t.key)} style={{
+          <button key={t.key} aria-pressed={activeTab === t.key} onClick={() => setActiveTab(t.key)} style={{
             padding: '10px 12px', border: 'none', background: 'none', cursor: 'pointer',
             fontFamily: 'var(--font-body)', fontWeight: 600, fontSize: 12, whiteSpace: 'nowrap',
             color: activeTab === t.key ? 'var(--primary)' : 'var(--text-muted)',
@@ -775,7 +785,7 @@ export default function CoachClientDetail() {
                       {[
                         { label: '🗓️ Début', value: client.coachingStartDate ? new Date(client.coachingStartDate).toLocaleDateString('fr-FR') : '—' },
                         { label: '💳 1er paiement', value: client.firstPaymentDate ? new Date(client.firstPaymentDate).toLocaleDateString('fr-FR') : '—' },
-                        { label: '📅 Fin', value: client.coachingEndDate ? new Date(client.coachingEndDate).toLocaleDateString('fr-FR') : '—' },
+                        { label: '📅 Fin prévue', value: client.coachingEndDate ? new Date(client.coachingEndDate).toLocaleDateString('fr-FR') : '—' },
                         { label: '💳 Dernier paiement', value: client.lastPaymentDate ? new Date(client.lastPaymentDate).toLocaleDateString('fr-FR') : '—' },
                         { label: '📋 Formule', value: client.coachingDuration === '3m' ? '3 mois' : client.coachingDuration === '6m' ? '6 mois' : client.coachingDuration === '1y' ? '1 an' : '—' },
                       ].map(r => (
@@ -998,9 +1008,8 @@ export default function CoachClientDetail() {
 
 
         )}
-        {auditedMutationsEnabled && activeTab === 'journal' && <CoachAuditHistory clientId={clientId} />}
         {/* JOURNAL */}
-        {activeTab === 'journal' && (
+        {activeTab === 'journal' && (auditedMutationsEnabled ? <CoachJournal key={clientId} clientId={clientId} entries={entries} tracking={client.coachingMode!=='intuitif'} onRefresh={refreshJournal} onUnlock={entry=>setAuditRequest({action:'unlockDaily',clientId,day:entry.date,expectedRevision:entry.auditRevision||0})}/> :
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             {[...entries].reverse().map(e => (
               <div key={e.date} className="card" style={{ padding: '12px 14px', border: e.locked ? '1.5px solid #22C55E' : undefined }}>
@@ -1015,11 +1024,6 @@ export default function CoachClientDetail() {
                     {/* Bouton lock/unlock coach */}
                     <button
                       onClick={async () => {
-                        if (auditedMutationsEnabled) {
-                          if(e.locked)setAuditRequest({action: 'unlockDaily', clientId, day: e.date, expectedRevision: e.auditRevision || 0});
-                          else setValidationDay(e.date);
-                          return;
-                        }
                         const { doc: d, setDoc: sd, serverTimestamp: st, collection: col, query: q2, orderBy: ob, getDocs: gd, limit: lim } = await import('firebase/firestore');
                         if (e.locked) {
                           await sd(d(db, 'clients', clientId, 'dailyEntries', e.date), { locked: false, dailyBalance: null, dailyTarget: null }, { merge: true });

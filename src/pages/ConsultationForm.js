@@ -152,12 +152,12 @@ export default function ConsultationForm() {
     setSaving(false);
   }
 
-  if (loading) return <div className="app-shell"><div className="loading"><div className="spinner" /></div></div>;
+  if (loading) return <div className="app-shell consultation-shell"><div className="loading"><div className="spinner" /></div></div>;
 
   const progress = Math.round((activeSection / SECTIONS.length) * 100);
 
   return (
-    <div className="app-shell">
+    <div className="app-shell consultation-shell">
       <div className="top-nav">
         <Link to="/coach" style={{ textDecoration: 'none', color: 'var(--text-muted)', fontSize: 22 }}>←</Link>
         <div className="top-nav-title" style={{ fontSize: 14 }}>Consultation nutrition</div>

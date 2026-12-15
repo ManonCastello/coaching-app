@@ -132,7 +132,7 @@ export default function ClientProfile() {
 
   function handleToggle() { switchMode(); navigate('/coach'); }
 
-  if (loading) return <div className="app-shell"><div className="loading"><div className="spinner" /></div></div>;
+  if (loading) return <div className="app-shell student-workspace-shell"><div className="loading"><div className="spinner" /></div></div>;
   if (!profile) return null;
 
   const age = calculateAgeFromDOB(profile.dob);
@@ -143,7 +143,7 @@ export default function ClientProfile() {
   const bilanDayLabel = WEEK_DAYS.find(d => d.value === (profile.weeklyBilanDay ?? 1))?.label || 'Lundi';
 
   return (
-    <div className="app-shell">
+    <div className="app-shell student-workspace-shell">
       <div className="top-nav">
         <Link to="/dashboard" style={{ textDecoration: 'none', color: 'var(--text-muted)', fontSize: 22 }}>←</Link>
         <div className="top-nav-title">Mon profil</div>

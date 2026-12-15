@@ -279,12 +279,12 @@ export default function WeeklyCheckIn({ coachMode }) {
 
   const backUrl = coachMode ? '/coach' : '/dashboard';
 
-  if (loading) return <div className="app-shell"><div className="loading"><div className="spinner" /></div></div>;
+  if (loading) return <div className="app-shell student-workspace-shell"><div className="loading"><div className="spinner" /></div></div>;
 
-  if (loadError) return <div className="app-shell"><div className="card" role="alert">{loadError}<Link to={backUrl}>Retour</Link></div></div>;
+  if (loadError) return <div className="app-shell student-workspace-shell"><div className="card" role="alert">{loadError}<Link to={backUrl}>Retour</Link></div></div>;
 
   return (
-    <div className="app-shell">
+    <div className="app-shell student-workspace-shell">
       <div className="top-nav">
         <Link to={backUrl} style={{ textDecoration: 'none', color: 'var(--text-muted)', fontSize: 22 }}>←</Link>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>

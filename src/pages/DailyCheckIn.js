@@ -7,6 +7,7 @@ import { doc, setDoc, getDoc, getDocFromServer, runTransaction, collection, quer
 import { format, subDays, startOfWeek } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import TabBar from '../components/TabBar';
+import JournalDateNavigation from '../components/JournalDateNavigation';
 import { getTargetsForDate } from '../utils/getTargetsForDate';
 import CoachToggle from '../components/CoachToggle';
 import {auditedMutationsEnabled} from '../components/AuditedCoachAction';
@@ -242,8 +243,8 @@ export default function DailyCheckIn({ coachMode }) {
     return success;
   }
 
-  if (loading) return <div className="app-shell"><div className="loading"><div className="spinner" /></div></div>;
-  if(loadError)return <div className="app-shell"><p role="alert">{loadError}</p><button onClick={()=>window.location.reload()}>Recharger le journal</button></div>;
+  if (loading) return <div className="app-shell student-workspace-shell"><div className="loading"><div className="spinner" /></div></div>;
+  if(loadError)return <div className="app-shell student-workspace-shell"><p role="alert">{loadError}</p><button onClick={()=>window.location.reload()}>Recharger le journal</button></div>;
 
   const targets = profile?.targets || {};
   const isIntuitif = profile?.coachingMode === 'intuitif';
@@ -274,17 +275,10 @@ export default function DailyCheckIn({ coachMode }) {
   const checks = countChecks();
 
   return (
-    <div className="app-shell">
+    <div className="app-shell student-workspace-shell">
       <div className="top-nav">
         <Link to={backUrl} style={{ textDecoration: 'none', color: 'var(--text-muted)', fontSize: 22 }}>←</Link>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <button disabled={saving||serverValidation} onClick={() => setDayOffset(d => d + 1)} style={{ background: 'none', border: 'none', fontSize: 18, cursor: 'pointer', color: 'var(--text-muted)', padding: '0 4px' }}>←</button>
-          <div style={{ textAlign: 'center' }}>
-            <div className="top-nav-title" style={{ fontSize: 14 }}>{isToday ? "Aujourd'hui" : dateLabel}</div>
-            <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{format(subDays(new Date(), dayOffset), 'dd/MM/yyyy')}</div>
-          </div>
-          <button onClick={() => setDayOffset(d => Math.max(0, d - 1))} disabled={isToday||saving||serverValidation} style={{ background: 'none', border: 'none', fontSize: 18, cursor: isToday ? 'default' : 'pointer', color: isToday ? 'var(--border)' : 'var(--text-muted)', padding: '0 4px' }}>→</button>
-        </div>
+        <JournalDateNavigation offset={dayOffset} onChange={setDayOffset} disabled={saving || serverValidation} />
         <div style={{ width: 24 }} />
       </div>
 
@@ -689,7 +683,7 @@ export default function DailyCheckIn({ coachMode }) {
           boxShadow: '0 4px 20px rgba(0,0,0,0.2)', zIndex: 9999,
           display: 'flex', gap: 12, alignItems: 'center', whiteSpace: 'nowrap',
         }}>
-          ✅ Suivi enregistré !
+          ✅ Journal enregistré !
           <button onClick={() => coachMode ? navigate('/coach') : navigate('/dashboard')} style={{
             background: 'rgba(255,255,255,0.25)', border: 'none', color: 'white',
             borderRadius: 20, padding: '4px 12px', fontWeight: 700, fontSize: 12, cursor: 'pointer',

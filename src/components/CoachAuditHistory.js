@@ -10,7 +10,17 @@ function values(value) {
     <dt>{fields[key] || calculationFields[key] || key}</dt><dd>{item == null ? 'Non renseigné' : typeof item === 'object' ? values(item) : typeof item === 'boolean' ? (item ? 'Oui' : 'Non') : key==='state'?(states[item]||item):String(item)}</dd>
   </div>)}</dl>;
 }
-export default function CoachAuditHistory({clientId, audience = 'coach', hideValues = false}) {
+export default function CoachAuditHistory(props) {
+  return <CollapsibleHistory key={props.clientId} {...props}/>;
+}
+function CollapsibleHistory({clientId,audience='coach',hideValues=false}) {
+  const [open,setOpen]=useState(false);
+  return <details className="card journal-audit" onToggle={event=>setOpen(event.currentTarget.open)}>
+    <summary><span>📝 {audience==='student'?'Les mises à jour de ma coach':'Historique des corrections'}</span><small>Consulter</small></summary>
+    {open&&<AuditEvents clientId={clientId} audience={audience} hideValues={hideValues}/>}
+  </details>;
+}
+function AuditEvents({clientId, audience, hideValues}) {
   const [result, setResult] = useState({clientId:null, events:[], status:'Chargement…'});
   const [refresh, setRefresh] = useState(0);
   useEffect(() => {
@@ -23,8 +33,8 @@ export default function CoachAuditHistory({clientId, audience = 'coach', hideVal
   }, [clientId, refresh]);
   // Never display the previous pupil's result while another profile is loading.
   const {events, status, error} = result.clientId === clientId ? result : {events:[], status:'Chargement…'};
-  return <section className="card" aria-label="Historique des corrections">
-    <h3>Historique des corrections</h3><p role="status">{status}</p>
+  return <section aria-label="Historique des corrections">
+    <p role="status">{status}</p>
     {error && <button className="btn btn-secondary" onClick={() => setRefresh(value => value + 1)}>Réessayer</button>}
     {events.map(event => <details key={event.id} style={{padding:'12px 0', borderBottom:'1px solid var(--border-light)'}}>
       <summary>{actions[event.action] || 'Modification'} · {event.createdAt?.toDate?.().toLocaleString('fr-FR') || 'Date indisponible'}</summary>

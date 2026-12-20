@@ -86,3 +86,22 @@ test('opening a historical bilan queries its actual date range rather than the l
   ]);
   expect(container.textContent).toMatch(/6 sept\.? 2026/);
 });
+
+test('a refused save shows a diagnostic code, preserves answers and allows retry', async () => {
+  getDocsFromServer.mockResolvedValue({ docs: [] });
+  setDoc.mockRejectedValueOnce({ code: 'permission-denied' });
+  await render();
+  const notes = container.querySelector('textarea[placeholder="Tout ce que tu veux partager..."]');
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(notes, 'Réponse à garder');
+    notes.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  const button = [...container.querySelectorAll('button')].find(element => element.textContent.includes('Envoyer le bilan'));
+  await act(async () => button.click());
+  expect(container.querySelector('[role="alert"]').textContent).toContain('BILAN-ACCÈS');
+  expect(notes.value).toBe('Réponse à garder');
+  expect(button.disabled).toBe(false);
+  await act(async () => button.click());
+  expect(setDoc.mock.calls[1][1].weekNotes).toBe('Réponse à garder');
+  expect(container.textContent).toContain('Bilan enregistré');
+});

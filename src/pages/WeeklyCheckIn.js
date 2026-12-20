@@ -25,6 +25,14 @@ const QUESTIONNAIRE = [
   { key: 'adherence', label: '🎯 Respect du programme', min: '❌ Peu suivi', max: '✅ Parfaitement' },
 ];
 
+const SAVE_ERRORS = new Map([
+  ['permission-denied', 'Fitlog a refusé cet envoi. Garde cette page ouverte et indique le code BILAN-ACCÈS à ta coach.'],
+  ['unauthenticated', 'Ta session a expiré. Copie tes réponses avant de te reconnecter. Code BILAN-SESSION.'],
+  ['unavailable', 'Le serveur est temporairement inaccessible. Tes réponses sont encore dans le formulaire. Code BILAN-RÉSEAU.'],
+  ['deadline-exceeded', 'Le serveur a mis trop de temps à répondre. Tes réponses sont encore dans le formulaire. Code BILAN-DÉLAI.'],
+  ['invalid-argument', 'Fitlog a refusé le format de ce bilan. Garde cette page ouverte et indique le code BILAN-FORMAT à ta coach.'],
+]);
+
 const PHOTO_SLOTS = [
   { key: 'face', label: 'Face' },
   { key: 'profile', label: 'Profil' },
@@ -39,6 +47,7 @@ export default function WeeklyCheckIn({ coachMode }) {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
   const [weekStats, setWeekStats] = useState(null);
   const [saved, setSaved] = useState(false);
   const [uploadingSlots, setUploadingSlots] = useState(new Set());
@@ -83,6 +92,7 @@ export default function WeeklyCheckIn({ coachMode }) {
     async function load() {
       setLoading(true);
       setLoadError('');
+      setSaveError('');
       try {
         // Profil
         const profileDoc = await getDoc(doc(db, 'clients', currentUser.uid));
@@ -232,6 +242,7 @@ export default function WeeklyCheckIn({ coachMode }) {
       alert('Une photo est encore en cours d\'upload, attends quelques secondes.');
       return;
     }
+    setSaveError('');
     setSaving(true);
     try {
       const saveKey = currentWeekKey || weekKey;
@@ -274,10 +285,11 @@ export default function WeeklyCheckIn({ coachMode }) {
         else navigate('/dashboard');
       }, 1400);
     } catch (e) {
-      console.error(e);
-      alert('Le bilan n’a pas été enregistré. Vérifie ta connexion puis réessaie.');
+      setSaveError(SAVE_ERRORS.get(e?.code) ||
+        'Fitlog n’a pas pu enregistrer le bilan. Garde cette page ouverte et indique le code BILAN-ENVOI à ta coach.');
+    } finally {
+      setSaving(false);
     }
-    setSaving(false);
   }
 
   const backUrl = coachMode ? '/coach' : '/dashboard';
@@ -503,6 +515,7 @@ export default function WeeklyCheckIn({ coachMode }) {
           </div>
         </div>
 
+        {saveError && <p className="card" role="alert">{saveError}</p>}
         <button className="btn btn-gold native-weekly-submit" onClick={handleSave} disabled={saving || !!uploadingSlot} style={{ marginBottom: 16 }}>
           {saving ? 'Enregistrement...' : uploadingSlot ? 'Upload en cours...' : '✅ Envoyer le bilan'}
         </button>

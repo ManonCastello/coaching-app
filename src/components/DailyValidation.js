@@ -32,19 +32,22 @@ export default function DailyValidation({clientId,day,onClose,onSaved,coachMode=
     } finally {setPending(false);}
   }
   const inline=coachMode&&presentation==='inline';
+  const incomplete=preview?.breakdown.incomplete;
+  const incompleteNotice=incomplete && <p role="status">Données incomplètes. Le journal peut être validé et le solde reste inchangé pour cette journée.</p>;
   const content=<>
       {inline ? <><div className="journal-validation-summary">
         {preview?.breakdown.tracking&&<><span>Solde après validation</span><strong>{preview.breakdown.total==null?'En attente':`${preview.breakdown.total.toLocaleString('fr-FR')} kcal`}</strong></>}
         {preview&&!preview.breakdown.tracking&&<strong>Suivi sans comptage</strong>}
         {!preview&&!error&&<span role="status">Calcul du solde…</span>}
       </div>
-      {preview?.breakdown.tracking&&<div className="journal-validation-mini">{['carry','intake','target','delta'].map(key=><div key={key}><span>{labels[key]}</span><strong>{preview.breakdown[key]==null?'En attente':`${preview.breakdown[key].toLocaleString('fr-FR')} kcal`}</strong></div>)}</div>}
-      {preview?.breakdown.tracking&&<details className="journal-calculation"><summary>Voir le détail du calcul</summary>{breakdown(preview)}</details>}
+      {preview?.breakdown.tracking&&!incomplete&&<div className="journal-validation-mini">{['carry','intake','target','delta'].map(key=><div key={key}><span>{labels[key]}</span><strong>{preview.breakdown[key]==null?'En attente':`${preview.breakdown[key].toLocaleString('fr-FR')} kcal`}</strong></div>)}</div>}
+      {incompleteNotice}
+      {preview?.breakdown.tracking&&!incomplete&&<details className="journal-calculation"><summary>Voir le détail du calcul</summary>{breakdown(preview)}</details>}
       {preview?.breakdown.excluded&&<p>Journée exclue du comptage au choix de l’élève.</p>}
       <details className="journal-comment"><summary>Ajouter un commentaire (facultatif)</summary><label className="sr-only" htmlFor="validation-coach-reason">Commentaire (facultatif)</label><textarea id="validation-coach-reason" className="input" value={reason} maxLength={500} disabled={pending||sentReason.current!==null} onChange={event=>setReason(event.target.value)}/></details></>
       :<><h2 id="daily-validation-title">{coachMode?'Vérifier et valider cette journée':'Vérifier et valider ma journée'}</h2><p>{day}</p>
       {!preview&&!error&&<p role="status">Calcul du solde par le serveur…</p>}
-      {preview?.breakdown.tracking ? breakdown(preview) : preview&&<p>Ton journal sera validé sans affichage de calories.</p>}
+      {incomplete ? incompleteNotice : preview?.breakdown.tracking ? breakdown(preview) : preview&&<p>Ton journal sera validé sans affichage de calories.</p>}
       {preview?.breakdown.excluded&&<p>Journée exclue du comptage à ton choix.</p>}
       {coachMode&&<><p>La validation sera enregistrée à ton nom dans l’historique de l’élève.</p><label htmlFor="validation-coach-reason">Commentaire (facultatif)</label><textarea id="validation-coach-reason" className="input" value={reason} maxLength={500} disabled={pending||sentReason.current!==null} onChange={event=>setReason(event.target.value)}/></>}</>}
       {error&&<p role="alert">{error}</p>}

@@ -1,7 +1,7 @@
 import {validSplit} from '../utils/mealComposition';
 // src/pages/CoachClientDetail.js
 import React, { useEffect, useState } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useParams, Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { db } from '../firebase';
 import { getDocsFromServer, doc, getDoc, updateDoc, deleteDoc, collection, query, orderBy, limit, getDocs, setDoc, serverTimestamp } from 'firebase/firestore';
@@ -38,7 +38,12 @@ export default function CoachClientDetail() {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [targets, setTargets] = useState({});
-  const [activeTab, setActiveTab] = useState('overview');
+  const [searchParams] = useSearchParams();
+  const linkedWeeklyId = searchParams.get('bilan');
+  const [activeTab, setActiveTab] = useState(linkedWeeklyId ? 'bilans' : 'overview');
+  useEffect(() => {
+    if (linkedWeeklyId) setActiveTab('bilans');
+  }, [linkedWeeklyId]);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [photoViewer, setPhotoViewer] = useState(null); // { photoURLs, slot }
   const [editInfo, setEditInfo] = useState(false);
@@ -1166,7 +1171,9 @@ export default function CoachClientDetail() {
                 </div>
               </div>
             )}
-            {[...weeklyEntries].reverse().map(w => {
+            {[...weeklyEntries].reverse().sort((a, b) =>
+              Number(b.id === linkedWeeklyId) - Number(a.id === linkedWeeklyId)
+            ).map(w => {
               // Calculer stats depuis entries chargées si weekStats absent
               const wStart = w.weekStart;
               const wEnd = w.weekEnd;
@@ -1175,7 +1182,7 @@ export default function CoachClientDetail() {
               const statsToShow = summarizeWeeklyDays(wDays.length ? wDays : w.weekStats?.days);
               const stepStats = summarizeWeeklySteps(wDays.length ? wDays : w.weekStats?.days);
               return (
-              <div key={w.id} className="card">
+              <div key={w.id} className={`card${w.id === linkedWeeklyId ? " coach-linked-weekly" : ""}`}>
                 {/* Header avec statut */}
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
                   <div style={{ fontWeight: 700, fontSize: 14 }}>

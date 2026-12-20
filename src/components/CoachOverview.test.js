@@ -38,3 +38,13 @@ test('failed unarchive stays visible with an error; consultation paths use docum
   await act(async()=>button('Archives').click());await act(async()=>button('Réactiver la fiche').click());
   expect(restore).toHaveBeenCalledWith('d');expect(container.querySelector('[role=alert]').textContent).toContain('n’a pas été confirmé');expect(cards()).toHaveLength(1);
 });
+
+test('a pending weekly review opens the exact bilan on its pupil’s page', async () => {
+  await render({ weeklyReviews: { loading: false, partial: false, items: [
+    { clientId: 'a', id: 'bilan-1', clientName: 'Élodie Martin', bilanDate: '2026-12-19' },
+  ] } });
+  const list = container.querySelector('[aria-labelledby="weekly-reviews-title"]');
+  expect(list.querySelector('h2').textContent).toBe('Bilan à traiter');
+  expect(list.querySelector('a').getAttribute('href')).toBe('/coach/client/a?bilan=bilan-1');
+  expect(list.textContent).toContain('Élodie Martin');
+});

@@ -83,3 +83,16 @@ test('inline coach review validates with one click after showing the server summ
   expect(call.mock.calls[1][0]).toMatchObject({action:'validateCoachDaily',reason:'',confirmationToken:data.confirmationToken});
   expect(saved).toHaveBeenCalledTimes(1);
 });
+
+test('an incomplete breakdown can be confirmed without displaying a daily calorie delta', async () => {
+  const incomplete = { ...data, breakdown: { ...data.breakdown, incomplete: true, intake: null, target: null, delta: 0, total: 350 } };
+  const call = jest.fn().mockResolvedValue({ data: incomplete });
+  httpsCallable.mockReturnValue(call);
+  const onSaved = jest.fn();
+  await act(async () => root.render(<DailyValidation coachMode presentation="inline" clientId="pupil" day="2026-10-26" onSaved={onSaved} />));
+  expect(container.textContent).toContain('Données incomplètes');
+  expect(container.textContent).not.toContain('Écart du jour');
+  await act(async () => container.querySelector('.btn-primary').click());
+  expect(call.mock.calls[1][0].action).toBe('validateCoachDaily');
+  expect(onSaved).toHaveBeenCalledWith(incomplete);
+});

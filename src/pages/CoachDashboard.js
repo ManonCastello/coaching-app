@@ -8,6 +8,7 @@ import { format } from 'date-fns';
 import CoachToggle from '../components/CoachToggle';
 import CoachInvitations from '../components/CoachInvitations';
 import CoachOverview from '../components/CoachOverview';
+import { readWeeklyEntries } from '../utils/weeklyEntries';
 import {auditedMutationsEnabled} from '../components/AuditedCoachAction';
 
 export default function CoachDashboard() {
@@ -16,6 +17,7 @@ export default function CoachDashboard() {
   const [clients, setClients] = useState([]);
   const [loading, setLoading] = useState(true);
   const [consultations, setConsultations] = useState([]);
+  const [weeklyReviews, setWeeklyReviews] = useState({ items: [], loading: true, partial: false });
   const [loadError, setLoadError] = useState('');
   const [consultationError, setConsultationError] = useState(false);
   const [reload, setReload] = useState(0);
@@ -25,6 +27,7 @@ export default function CoachDashboard() {
 
   useEffect(() => {
     let active = true;
+    setWeeklyReviews({ items: [], loading: true, partial: false });
     setLoading(true); setLoadError(''); setClients([]); setConsultations([]); setConsultationError(false);
     async function load() {
       try {
@@ -38,19 +41,36 @@ export default function CoachDashboard() {
         if(!active) return;
         list.sort((a,b) => (a.firstName || '').localeCompare(b.firstName || '', 'fr'));
         setClients(list); setLoadedUid(currentUser.uid); setLoading(false);
+        loadWeeklyReviews(list);
         try {
           const consultSnap = await getDocs(query(collection(db, 'consultations'), where('coachId', '==', currentUser.uid)));
           if(active) setConsultations(consultSnap.docs.map(d => ({...d.data(), id: d.id})).sort((a,b) => (b.updatedAt?.seconds || 0) - (a.updatedAt?.seconds || 0)).slice(0,10));
         } catch { if(active) setConsultationError(true); }
       } catch { if(active) {setLoadedUid(currentUser.uid); setLoadError('Impossible de charger tes élèves. Vérifie ta connexion et réessaie.'); setLoading(false);} }
     }
+    async function loadWeeklyReviews(list) {
+      const results = await Promise.allSettled(list.filter(client => !client.archived).map(async client => {
+        const snapshot = await getDocs(collection(db, 'clients', client.id, 'weeklyEntries'));
+        return readWeeklyEntries(snapshot)
+          .filter(entry => entry.coachStatus !== 'done')
+          .map(({ id, bilanDate }) => ({
+            id, bilanDate, clientId: client.id,
+            clientName: [client.firstName, client.lastName].filter(Boolean).join(' ') || 'Élève',
+          }));
+      }));
+      if (!active) return;
+      const items = results.flatMap(result => result.status === 'fulfilled' ? result.value : []);
+      items.sort((a, b) => (b.bilanDate || '').localeCompare(a.bilanDate || ''));
+      setWeeklyReviews({ items, loading: false, partial: results.some(result => result.status === 'rejected') });
+    }
+
     if(currentUser) load();
     return () => {active = false;};
   }, [currentUser, today, reload]);
 
   async function unarchive(clientId) {
     await updateDoc(doc(db, 'clients', clientId), {archived: false});
-    setClients(prev => prev.map(c => c.id === clientId ? {...c, archived: false} : c));
+    setReload(value => value + 1);
   }
 
   function handleToggle() {
@@ -61,7 +81,7 @@ export default function CoachDashboard() {
   return <div className="app-shell coach-workspace-shell">
     <div className="top-nav"><Link to="/coach" className="top-nav-logo">⚜️ Fitlog</Link><div className="workspace-nav-actions"><CoachToggle mode={coachMode} onSwitch={handleToggle} /><button className="btn btn-ghost btn-sm" onClick={async () => {await logout(); navigate('/login');}}>Se déconnecter</button></div></div>
     <main className="page">
-      {loading || loadedUid !== currentUser?.uid ? <div className="loading" role="status"><div className="spinner" /><span className="sr-only">Chargement des élèves</span></div> : loadError ? <div className="card" role="alert"><p>{loadError}</p><button className="btn btn-secondary" onClick={() => setReload(value => value + 1)}>Réessayer</button></div> : <CoachOverview clients={clients} consultations={consultations} currentUid={currentUser?.uid} onUnarchive={unarchive} consultationError={consultationError}>{auditedMutationsEnabled && <CoachInvitations />}</CoachOverview>}
+      {loading || loadedUid !== currentUser?.uid ? <div className="loading" role="status"><div className="spinner" /><span className="sr-only">Chargement des élèves</span></div> : loadError ? <div className="card" role="alert"><p>{loadError}</p><button className="btn btn-secondary" onClick={() => setReload(value => value + 1)}>Réessayer</button></div> : <CoachOverview weeklyReviews={weeklyReviews} clients={clients} consultations={consultations} currentUid={currentUser?.uid} onUnarchive={unarchive} consultationError={consultationError}>{auditedMutationsEnabled && <CoachInvitations />}</CoachOverview>}
     </main>
   </div>;
 }

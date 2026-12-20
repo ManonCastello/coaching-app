@@ -5,7 +5,8 @@ const normalized = value => String(value || '').normalize('NFD').replace(/[\u030
 const offer = value => ['platinum', 'platinium'].includes(normalized(value)) ? '💎 Platinum' : normalized(value) === 'gold' ? '🥇 Gold' : 'Formule à préciser';
 
 /** Presentation only: all data and permissions remain owned by the connected page. */
-export default function CoachOverview({clients, consultations = [], currentUid, onUnarchive, children, consultationError}) {
+export default function CoachOverview({clients, consultations = [], currentUid, onUnarchive, children, consultationError, weeklyReviews}) {
+  const [showAllReviews, setShowAllReviews] = useState(false);
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState('active');
   const [pendingId, setPendingId] = useState(null);
@@ -37,6 +38,23 @@ export default function CoachOverview({clients, consultations = [], currentUid, 
           <span aria-hidden="true">{emoji}</span><strong>{counts[key]}</strong><span>{label}</span>
         </button>)}
     </div>
+    {weeklyReviews && <section className="card coach-weekly-reviews" aria-labelledby="weekly-reviews-title">
+      <div className="journal-history-heading">
+        <h2 id="weekly-reviews-title">Bilan à traiter</h2>
+        {!weeklyReviews.loading && weeklyReviews.items.length > 0 && <span className="workspace-count">{weeklyReviews.items.length}{weeklyReviews.partial ? '+' : ''}</span>}
+      </div>
+      {weeklyReviews.loading && <p role="status">Recherche des bilans à traiter…</p>}
+      {weeklyReviews.partial && <p role="status">Certains bilans sont indisponibles. Actualise la page pour réessayer.</p>}
+      {!weeklyReviews.loading && !weeklyReviews.partial && weeklyReviews.items.length === 0 && <p>Aucun bilan à traiter.</p>}
+      {(showAllReviews ? weeklyReviews.items : weeklyReviews.items.slice(0, 5)).map(review =>
+        <Link key={JSON.stringify([review.clientId, review.id])} to={`/coach/client/${encodeURIComponent(review.clientId)}?bilan=${encodeURIComponent(review.id)}`} className="workspace-consultation">
+          <span><strong>{review.clientName}</strong><small>{review.bilanDate ? `Bilan du ${new Date(review.bilanDate + 'T12:00:00').toLocaleDateString('fr-FR')}` : 'Bilan sans date'}</small></span>
+          <span aria-hidden="true">→</span>
+        </Link>)}
+      {weeklyReviews.items.length > 5 && <button className="journal-text-button" aria-expanded={showAllReviews} onClick={() => setShowAllReviews(value => !value)}>
+        {showAllReviews ? 'Voir moins de bilans' : 'Voir tous les bilans à traiter'}
+      </button>}
+    </section>}
     <section className="workspace-students" aria-labelledby="students-title">
       <div className="journal-history-heading"><h2 id="students-title">Mes élèves</h2><span className="workspace-count">{visible.length} fiche{visible.length !== 1 ? 's' : ''}</span></div>
       <div className="workspace-tools"><label className="workspace-search"><span className="sr-only">Rechercher un élève</span><input type="search" className="input" value={search} onChange={e => setSearch(e.target.value)} placeholder="Rechercher un prénom ou un nom…" /></label>

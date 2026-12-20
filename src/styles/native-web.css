@@ -147,3 +147,8 @@
 @media(max-width:600px) { .native-app .native-progresspage .stat-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }.native-dailycheckin .native-row>label { font-size:14px; }.native-dailycheckin .native-row input { width:95px; font-size:15px; } }
 .native-measurement-timeline { margin-bottom:24px; }.native-measurement-timeline h2 { font-size:18px; letter-spacing:-.02em; }.native-measurement-timeline .input { min-height:40px; font-size:12px; }.native-chart { min-width:0; width:100%; }.native-chart-values { font-size:12px; color:var(--text-muted); margin-top:14px; }.native-chart-values summary { cursor:pointer; padding:8px 0; }.native-chart-values dl>div { display:flex; justify-content:space-between; padding:8px 0; border-top:1px solid var(--native-line); }
 .native-welcome .student-welcome-main h2 { font-size:25px; letter-spacing:-.03em; margin:12px 0; }.native-privacy-profile-link { display:flex; justify-content:space-between; gap:12px; color:var(--primary-dark); text-decoration:none; margin-bottom:22px; font-size:13px; font-weight:650; }.native-privacy-contact { margin-bottom:20px; }.native-privacy-contact h2 { font-size:18px; margin-bottom:14px; }.native-privacy-contact p { font-size:13px; line-height:1.7; color:var(--text-muted); margin:14px 0; }.native-privacy-contact .btn { margin:10px 0; }
+
+.coach-weekly-reviews { margin-bottom: 24px; }
+.coach-weekly-reviews h2 { font-size: 19px; }
+.coach-weekly-reviews p { color: var(--text-muted); font-size: 14px; }
+.native-app .coach-linked-weekly { outline: 2px solid var(--gold); }

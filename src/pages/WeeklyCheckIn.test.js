@@ -62,6 +62,10 @@ test('sending an edited bilan preserves coach feedback and saves the actual subm
   expect(payload).toMatchObject({ bilanDate: '2026-10-11', weekStart: '2026-10-04', weekEnd: '2026-10-10' });
   expect(payload).not.toHaveProperty('coachStatus');
   expect(payload.weekStats.avgCalories).toBe(1500);
+  expect(payload.weekStats.days).toEqual([
+    expect.objectContaining({ date: '2026-10-09', estimatedMeals: false, birthdayExcluded: false }),
+    expect.objectContaining({ date: '2026-10-10', estimatedMeals: false, birthdayExcluded: false }),
+  ]);
   expect(payload.weekStats.count).toBe(1);
   expect(payload.weekStats.incompleteCount).toBe(1);
   expect(payload).not.toHaveProperty('coachComment');

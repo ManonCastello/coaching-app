@@ -1,3 +1,4 @@
+import DecimalInput from '../components/DecimalInput';
 import {PageHeading} from '../components/AppFrame';
 // src/pages/WeeklyCheckIn.js
 import React, { useState, useEffect, useRef } from 'react';
@@ -322,7 +323,7 @@ export default function WeeklyCheckIn({ coachMode }) {
         {/* Weight */}
         <div className="card" style={{ marginBottom: 16 }}>
           <div style={{ fontWeight: 700, fontSize: 16, marginBottom: 12 }}>⚖️ Poids moyen de la semaine</div>
-          <input className="input" type="number" value={form.avgWeight} onChange={e => set('avgWeight', e.target.value)} placeholder="ex: 63.8" step="0.1" />
+          <DecimalInput className="input" value={form.avgWeight} onValueChange={value => set('avgWeight', value)} placeholder="ex: 63,8" />
         </div>
 
         {/* Measurements */}

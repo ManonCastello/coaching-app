@@ -1,3 +1,4 @@
+import DecimalInput from '../components/DecimalInput';
 import {PageHeading} from '../components/AppFrame';
 // src/pages/ClientProfile.js
 import React, { useState, useEffect } from 'react';
@@ -344,7 +345,7 @@ export default function ClientProfile() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
               <div className="input-group">
                 <label className="input-label">⚖️ Poids de départ (kg)</label>
-                <input className="input" type="number" value={startForm.weight} onChange={e => setStartForm(p => ({ ...p, weight: e.target.value }))} step="0.1" placeholder="ex: 65" />
+                <DecimalInput className="input" value={startForm.weight} onValueChange={value => setStartForm(p => ({ ...p, weight: value }))} placeholder="ex: 65" />
               </div>
               <div style={{ fontWeight: 600, fontSize: 13, color: 'var(--text-muted)' }}>📏 Mensurations de départ (cm)</div>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>

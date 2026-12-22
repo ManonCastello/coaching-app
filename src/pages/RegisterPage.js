@@ -1,3 +1,4 @@
+import DecimalInput from '../components/DecimalInput';
 // src/pages/RegisterPage.js
 import React, { useState, useRef } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
@@ -261,7 +262,7 @@ export default function RegisterPage() {
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
             <div className="input-group">
               <label className="input-label">Poids (kg)</label>
-              <input className="input" type="number" value={form.weight} onChange={e => set('weight', e.target.value)} placeholder="ex: 65" step="0.1" />
+              <DecimalInput className="input" value={form.weight} onValueChange={value => set('weight', value)} placeholder="ex: 65" />
             </div>
             <div className="input-group">
               <label className="input-label">Taille (cm)</label>
@@ -400,7 +401,7 @@ export default function RegisterPage() {
             <div style={{ fontWeight: 700, fontSize: 15, marginBottom: 12 }}>⚖️ Poids de départ</div>
             <div className="input-group">
               <label className="input-label">Poids initial (kg)</label>
-              <input className="input" type="number" value={form.weight} onChange={e => set('weight', e.target.value)} step="0.1" />
+              <DecimalInput className="input" value={form.weight} onValueChange={value => set('weight', value)} />
             </div>
             <p style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 8 }}>Pré-rempli depuis l'étape précédente. Tu peux ajuster si besoin.</p>
           </div>

@@ -6,8 +6,12 @@ beforeEach(()=>{global.IS_REACT_ACT_ENVIRONMENT=true;el=document.createElement('
 test('new journal rows preserve entered values and submit the meal estimate flag through the existing guarded transaction',async()=>{
  await act(async()=>root.render(<MemoryRouter future={{v7_startTransition:true,v7_relativeSplatPath:true}}><DailyCheckIn/></MemoryRouter>));
  await act(async()=>Simulate.change(el.querySelector('#daily-calories'),{target:{value:'2100'}}));
+ const weight = el.querySelector('#daily-weight');
+ expect(weight.inputMode).toBe('decimal');
+ await act(async()=>Simulate.change(weight,{target:{value:'72,5'}}));
+ expect(weight.value).toBe('72,5');
  await act(async()=>Simulate.change(el.querySelector('#daily-sleep'),{target:{value:'7.6'}}));
  await act(async()=>Simulate.change(el.querySelector('[role=switch]'),{target:{checked:true}}));
  await act(async()=>[...el.querySelectorAll('button')].find(x=>x.textContent.includes('Enregistrer mon journal')).click());
- expect(transaction.set).toHaveBeenCalledTimes(1);const patch=transaction.set.mock.calls[0][1];expect(patch).toMatchObject({calories:2100,sleep:7.6,estimatedMeals:true,dailyBalance:null,dailyTarget:null,healthManualOverrides:expect.arrayContaining(['calories','sleep'])});
+ expect(transaction.set).toHaveBeenCalledTimes(1);const patch=transaction.set.mock.calls[0][1];expect(patch).toMatchObject({calories:2100,weight:72.5,sleep:7.6,estimatedMeals:true,dailyBalance:null,dailyTarget:null,healthManualOverrides:expect.arrayContaining(['calories','sleep'])});
 });

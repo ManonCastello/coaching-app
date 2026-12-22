@@ -1,3 +1,4 @@
+import DecimalInput from '../components/DecimalInput';
 import {PageHeading} from '../components/AppFrame';
 // src/pages/ConsultationForm.js
 import React, { useState, useEffect } from 'react';
@@ -213,10 +214,10 @@ export default function ConsultationForm() {
               <div className="input-group"><label className="input-label">Nom</label><input className="input" value={form.lastName} onChange={e => set('lastName', e.target.value)} /></div>
               <div className="input-group"><label className="input-label">Date de naissance</label><input className="input" type="date" value={form.dob} onChange={e => set('dob', e.target.value)} /></div>
               <div className="input-group"><label className="input-label">Âge</label><input className="input" type="number" value={form.age} onChange={e => set('age', e.target.value)} /></div>
-              <div className="input-group"><label className="input-label">Poids actuel (kg)</label><input className="input" type="number" value={form.weightCurrent} onChange={e => set('weightCurrent', e.target.value)} step="0.1" /></div>
+              <div className="input-group"><label className="input-label">Poids actuel (kg)</label><DecimalInput className="input" value={form.weightCurrent} onValueChange={value => set('weightCurrent', value)} /></div>
               <div className="input-group"><label className="input-label">Taille (cm)</label><input className="input" type="number" value={form.height} onChange={e => set('height', e.target.value)} /></div>
-              <div className="input-group"><label className="input-label">Poids le plus haut</label><input className="input" type="number" value={form.weightMax} onChange={e => set('weightMax', e.target.value)} step="0.1" /></div>
-              <div className="input-group"><label className="input-label">Poids où tu te sentais bien</label><input className="input" type="number" value={form.weightComfort} onChange={e => set('weightComfort', e.target.value)} step="0.1" /></div>
+              <div className="input-group"><label className="input-label">Poids le plus haut</label><DecimalInput className="input" value={form.weightMax} onValueChange={value => set('weightMax', value)} /></div>
+              <div className="input-group"><label className="input-label">Poids où tu te sentais bien</label><DecimalInput className="input" value={form.weightComfort} onValueChange={value => set('weightComfort', value)} /></div>
             </div>
             <div className="input-group"><label className="input-label">Métier</label><input className="input" value={form.job} onChange={e => set('job', e.target.value)} /></div>
             <div className="input-group"><label className="input-label">Rythme de travail / horaires / télétravail</label><textarea className="input" rows={2} value={form.workRhythm} onChange={e => set('workRhythm', e.target.value)} style={{ resize: 'none' }} /></div>

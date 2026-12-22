@@ -56,10 +56,17 @@ test('sending an edited bilan preserves coach feedback and saves the actual subm
   expect(container.textContent).toMatch(/10 oct\.? 2026/);
   const button = [...container.querySelectorAll('button')].find(element => element.textContent.includes('Envoyer le bilan'));
   expect(button).toBeDefined();
+  const weight = container.querySelector('input[placeholder="ex: 63,8"]');
+  expect(weight.inputMode).toBe('decimal');
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(weight, '63,8');
+    weight.dispatchEvent(new Event('input', { bubbles: true }));
+  });
   await act(async () => button.click());
   const [path, payload, options] = setDoc.mock.calls[0];
   expect(path).toBe('clients/client-test/weeklyEntries/2026-10-11');
   expect(payload).toMatchObject({ bilanDate: '2026-10-11', weekStart: '2026-10-04', weekEnd: '2026-10-10' });
+  expect(payload.avgWeight).toBe(63.8);
   expect(payload).not.toHaveProperty('coachStatus');
   expect(payload.weekStats.avgCalories).toBe(1500);
   expect(payload.weekStats.days).toEqual([

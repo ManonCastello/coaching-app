@@ -1,3 +1,4 @@
+import DecimalInput from '../components/DecimalInput';
 import {validSplit} from '../utils/mealComposition';
 // src/pages/CoachClientDetail.js
 import React, { useEffect, useState } from 'react';
@@ -696,7 +697,7 @@ export default function CoachClientDetail() {
                   <div className="input-group"><label className="input-label">Date de naissance</label><input className="input" type="date" value={infoForm.dob || ''} onChange={e => setI('dob', e.target.value)} /></div>
                   <div className="input-group"><label className="input-label">Profession</label><input className="input" value={infoForm.profession || ''} onChange={e => setI('profession', e.target.value)} /></div>
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-                    <div className="input-group"><label className="input-label">Poids (kg)</label><input className="input" type="number" value={infoForm.weight || ''} onChange={e => setI('weight', e.target.value)} step="0.1" /></div>
+                    <div className="input-group"><label className="input-label">Poids (kg)</label><DecimalInput className="input" value={infoForm.weight || ''} onValueChange={value => setI('weight', value)} /></div>
                     <div className="input-group"><label className="input-label">Taille (cm)</label><input className="input" type="number" value={infoForm.height || ''} onChange={e => setI('height', e.target.value)} /></div>
                   </div>
                   <div className="input-group">
@@ -915,7 +916,7 @@ export default function CoachClientDetail() {
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                   <div className="input-group">
                     <label className="input-label">⚖️ Poids de départ (kg)</label>
-                    <input className="input" type="number" value={startForm.weight} onChange={e => setStartForm(p => ({ ...p, weight: e.target.value }))} step="0.1" placeholder="ex: 65" />
+                    <DecimalInput className="input" value={startForm.weight} onValueChange={value => setStartForm(p => ({ ...p, weight: value }))} placeholder="ex: 65" />
                   </div>
                   <div style={{ fontWeight: 600, fontSize: 13, color: 'var(--text-muted)' }}>📏 Mensurations de départ (cm)</div>
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
